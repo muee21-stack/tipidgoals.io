@@ -3,138 +3,753 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="Tipid">
+<meta name="application-name" content="Tipid">
 <title>Tipid Goals</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#059669">
-<meta name="claude:search" content="Tipid Goals is a student budget calculator and self-care goal tracker in Philippine pesos. A person logs weekly savings, which split into Self-Care, Guilt-Free Food, and Emergency buckets, then saves toward a wishlist of goals like clothes or skincare. It also lets them swap cravings (coffee, milk tea, street food) into self-care savings instead of spending, and log food spending. A settings panel holds the person's name and a light, dark or automatic theme. Shown as a single mobile app view with a bottom navigation bar, styled like a soft, rounded budgeting app." />
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f5f2ec">
+<meta name="claude:search" content="Tipid Goals is a student budget calculator and self-care goal tracker in Philippine pesos. A person logs weekly savings, which split into Self-Care, Guilt-Free Food, and Emergency buckets, then saves toward a wishlist of goals like clothes or skincare. It tracks sinking funds for upcoming bills with a weekly amount to set aside. It also lets them swap cravings (coffee, milk tea, street food) into self-care savings instead of spending, and log food spending. A settings panel holds the person's name and a light, dark or automatic theme. Shown as a single mobile app view with a bottom navigation bar, styled like a soft, rounded budgeting app." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :where(body){ font-family:system-ui,sans-serif; line-height:1.5; margin:0; padding:0 8px; }
-  :where(input,select,button){ font:inherit; margin:2px; }
-  :where(.sr-only){ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
-  :where([data-modal]){ position:fixed; inset:0; z-index:40; overflow:auto; background:rgba(0,0,0,.6); }
-  :where([data-modal]>div){ background:Canvas; color:CanvasText; margin:24px auto; max-width:360px; padding:16px; }
-  button, select, input:not([type=file]) { min-height:44px; min-width:44px; }
-  :root {
-    box-sizing: border-box;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+:root {
+  --paper: #f5f2ec;
+  --surface: #ffffff;
+  --ink: #1a1714;
+  --ink-muted: #68625d;
+  --ink-faint: #736c66;
+  --border: #e7e1d6;
+  --border-strong: #d4cabb;
+  --accent: #a83a1a;
+  --accent-soft: #fbe9e0;
+  --positive: #3f6212;
+  --positive-soft: #eef4e0;
+  --warn: #9a5408;
+  --warn-soft: #fdf3e2;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+}
+
+html.dark {
+  --paper: #12110f;
+  --surface: #1b1916;
+  --ink: #f5f2ec;
+  --ink-muted: #a8a29e;
+  --ink-faint: #928b84;
+  --border: #2a2621;
+  --border-strong: #3f3a32;
+  --accent: #e58456;
+  --accent-soft: #2a1810;
+  --positive: #a3c46c;
+  --positive-soft: #202a12;
+  --warn: #e6a15b;
+  --warn-soft: #2a2110;
+}
+
+/* Accent variants: one accent at a time (pastel gradients) */
+html[data-accent="rust"]  { --accent: #a83a1a; --accent-soft: #fbe9e0; }
+html[data-accent="moss"]  { --accent: #3f6212; --accent-soft: #ebf1de; }
+html[data-accent="ink"]   { --accent: #334155; --accent-soft: #e9edf2; }
+html[data-accent="plum"]  { --accent: #6b21a8; --accent-soft: #f0e5f7; }
+html.dark[data-accent="rust"] { --accent: #e58456; --accent-soft: #2a1810; }
+html.dark[data-accent="moss"] { --accent: #a3c46c; --accent-soft: #202a12; }
+html.dark[data-accent="ink"]  { --accent: #94a3b8; --accent-soft: #1e2530; }
+html.dark[data-accent="plum"] { --accent: #c084fc; --accent-soft: #251536; }
+
+html { -webkit-text-size-adjust: 100%; color-scheme: light; }
+html.dark { color-scheme: dark; }
+
+body {
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app { min-height: 100dvh; }
+
+button { touch-action: manipulation; }
+button, input, select { margin: 0; font-family: inherit; line-height: inherit; }
+svg { display: block; flex-shrink: 0; }
+img { display: block; max-width: 100%; }
+
+/* ---------- Shell ---------- */
+.shell {
+  max-width: 420px;
+  margin: 0 auto;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  position: relative;
+}
+@media (min-width: 640px) {
+  .shell {
+    box-shadow: 0 0 0 1px var(--border), 0 24px 48px -24px rgba(0,0,0,.18);
   }
-  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
-  html, body { background:#f1f5f9; }
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0 0 auto;
-    height: env(safe-area-inset-top, 0px);
-    z-index: 10;
-    background: rgba(255,255,255,0.9);
-  }
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-  .frame-scroll::-webkit-scrollbar { width: 4px; }
-  [data-toast-region] > div { animation: toastIn .18s ease-out; }
-  @keyframes toastIn { from { opacity:0; transform: translateY(6px);} to { opacity:1; transform: translateY(0);} }
-  @media (prefers-reduced-motion: reduce) {
-    [data-toast-region] > div { animation: none; }
-  }
-  html.dark { color-scheme: dark; }
-  html.dark, html.dark body { background:#020617; }
-  html.dark body::before { background:#0f172a; }
-  html.dark body, html.dark .text-slate-900, html.dark .text-slate-800 {color:#f1f5f9}
-  html.dark .text-slate-700, html.dark .text-slate-600 {color:#cbd5e1}
-  html.dark .text-slate-500, html.dark .text-slate-400 {color:#94a3b8}
-  html.dark .bg-white {background-color:#0f172a}
-  html.dark .bg-white\/90 {background-color:rgba(15,23,42,.92)}
-  html.dark .bg-slate-100, html.dark .bg-slate-200 {background-color:#1e293b}
-  html.dark .border-slate-200, html.dark .border-slate-300, html.dark .border-indigo-200 {border-color:#334155}
-  html.dark .ring-slate-200:not(:focus-visible), html.dark .ring-slate-300:not(:focus-visible) {--tw-ring-color:#334155}
-  html.dark .bg-emerald-50 {background-color:#052e22}
-  html.dark .bg-amber-50 {background-color:#2d1f05}
-  html.dark .bg-indigo-50 {background-color:#1e1b4b}
-  html.dark .bg-emerald-100 {background-color:#064e3b}
-  html.dark .bg-amber-100 {background-color:#78350f}
-  html.dark .bg-indigo-100 {background-color:#312e81}
-  html.dark .text-emerald-700, html.dark .text-emerald-800 {color:#6ee7b7}
-  html.dark .text-amber-700 {color:#fcd34d}
-  html.dark .text-indigo-700 {color:#a5b4fc}
-  html.dark .ring-emerald-200:not(:focus-visible) {--tw-ring-color:#065f46}
-  html.dark .ring-amber-200:not(:focus-visible), html.dark .ring-amber-300:not(:focus-visible) {--tw-ring-color:#92400e}
-  html.dark .ring-indigo-200:not(:focus-visible) {--tw-ring-color:#3730a3}
-  html.dark .ring-red-200:not(:focus-visible) {--tw-ring-color:#7f1d1d}
-  .anim-home{ animation:in-up .3s ease-out; }
-  .anim-settings{ animation:in-up .25s ease-out; }
-  .anim-icon svg{ animation:pop .4s ease-out; }
-  .anim-gear svg{ animation:spin-once .5s ease-out; }
-  nav button:active svg{ transform:scale(.8); }
-  @keyframes in-up{ from{ opacity:0; transform:translateY(24px); } }
-  @keyframes pop{ 40%{ transform:translateY(-5px) scale(1.3); } }
-  @keyframes spin-once{ to{ transform:rotate(180deg); } }
-  @media (prefers-reduced-motion:reduce){ [class*="anim-"], [class*="anim-"] svg{ animation:none !important; } }
-  /* pastel palette */
-  body .bg-emerald-600, body .bg-emerald-500{ background-color:#a8e6cf; color:#14453d; }
-  body .bg-indigo-600{ background-color:#c7ceff; color:#27275f; }
-  body .bg-red-600{ background-color:#ffc2cc; color:#6b1228; }
-  html:not(.dark) .bg-emerald-50{ background-color:#effaf5; }
-  html:not(.dark) .bg-emerald-100{ background-color:#d8f3e8; }
-  html:not(.dark) .bg-amber-50{ background-color:#fff8e7; }
-  html:not(.dark) .bg-amber-100{ background-color:#ffeec2; }
-  html:not(.dark) .bg-indigo-50{ background-color:#f2f1ff; }
-  html:not(.dark) .bg-indigo-100{ background-color:#e4e2ff; }
-  /* user's pastel color (--h is the hue) */
-  :root{ --h:155; }
-  body .bg-emerald-600, body .bg-emerald-500{ background-color:hsl(var(--h),65%,78%); color:hsl(var(--h),70%,16%); }
-  html:not(.dark) .bg-emerald-50{ background-color:hsl(var(--h),60%,95%); }
-  html:not(.dark) .bg-emerald-100{ background-color:hsl(var(--h),60%,90%); }
-  html:not(.dark) .text-emerald-700, html:not(.dark) .text-emerald-800{ color:hsl(var(--h),60%,28%); }
-  html.dark .text-emerald-700, html.dark .text-emerald-800{ color:hsl(var(--h),60%,76%); }
-  html.dark .bg-emerald-50, html.dark .bg-emerald-100{ background-color:hsl(var(--h),40%,16%); }
-  body .ring-emerald-200:not(:focus-visible){ --tw-ring-color:hsl(var(--h),45%,70%); }
-  body .focus-visible\:ring-emerald-500:focus-visible{ --tw-ring-color:hsl(var(--h),55%,50%); }
-  input[type=range]{ accent-color:hsl(var(--h),55%,55%); }
-  /* reference palettes: buttons and tinted cards only */
-  html[data-p="blush"]{ --accent:#e0939f; --on:#2a0d14; --t1:#F6E6EA; --t2:#f4d3da; --t3:#ead0d8; --hi:#8a3a4b; }
-  html.dark[data-p="blush"]{ --t1:#4a2b34; --t2:#55303b; --t3:#3d2830; --hi:#ffc2cc; }
-  html[data-p="ember"]{ --accent:#FD7014; --on:#1f1003; --t1:#ffe7d6; --t2:#eeeeee; --t3:#dfe1e5; --hi:#a84300; }
-  html.dark[data-p="ember"]{ --t1:#4a2a14; --t2:#393E46; --t3:#222831; --hi:#ff9a56; }
-  html[data-p="violet"]{ --accent:#8E05C2; --on:#ffffff; --t1:#f1e0f8; --t2:#e6cdf2; --t3:#f7ecfb; --hi:#700B97; }
-  html.dark[data-p="violet"]{ --t1:#3E065F; --t2:#4f0d73; --t3:#24033a; --hi:#e3a6ff; }
-  html[data-p="dusk"]{ --accent:#5C5470; --on:#ffffff; --t1:#DBD8E3; --t2:#e9e7ee; --t3:#cfcadb; --hi:#463f58; }
-  html.dark[data-p="dusk"]{ --t1:#352F44; --t2:#5C5470; --t3:#2A2438; --hi:#DBD8E3; }
-  html[data-p] body .bg-emerald-500, html[data-p] body .bg-emerald-600, html[data-p] body .bg-indigo-600{ background-color:var(--accent); color:var(--on) }
-  html[data-p] body .bg-emerald-50, html[data-p] body .bg-emerald-100{ background-color:var(--t1) }
-  html[data-p] body .bg-amber-50, html[data-p] body .bg-amber-100{ background-color:var(--t2) }
-  html[data-p] body .bg-indigo-50, html[data-p] body .bg-indigo-100{ background-color:var(--t3) }
-  html[data-p] body .text-emerald-700, html[data-p] body .text-emerald-800, html[data-p] body .text-amber-700, html[data-p] body .text-indigo-700{ color:var(--hi) }
-  html[data-p] body .ring-emerald-200:not(:focus-visible), html[data-p] body .ring-amber-200:not(:focus-visible), html[data-p] body .ring-indigo-200:not(:focus-visible){ --tw-ring-color:var(--t2) }
-  /* dark mode: black */
-  html.dark, html.dark body, html.dark body::before{ background:#000; }
-  html.dark body .bg-white, html.dark body [data-modal]>div{ background-color:#121212; }
-  html.dark body .bg-white\/90{ background-color:rgba(18,18,18,.92); }
-  html.dark body [data-shell]{ background-color:#000; }
-  html.dark body .bg-slate-100, html.dark body .bg-slate-200{ background-color:#222; }
-  html.dark body .border-slate-200, html.dark body .border-slate-300{ border-color:#333; }
-  html.dark body .ring-slate-200:not(:focus-visible), html.dark body .ring-slate-300:not(:focus-visible){ --tw-ring-color:#333; }
-  /* gradients */
-  html[data-p="blush"]{ --accent2:#f7ccd3; }
-  html[data-p="ember"]{ --accent2:#ffa452; }
-  html[data-p="violet"]{ --accent2:#5a0878; }
-  html[data-p="dusk"]{ --accent2:#352F44; }
-  html[data-p] body .bg-emerald-500, html[data-p] body .bg-emerald-600, html[data-p] body .bg-indigo-600{ background-image:linear-gradient(135deg,var(--accent),var(--accent2)); }
-  html[data-p] body .bg-emerald-50, html[data-p] body .bg-emerald-100{ background-image:linear-gradient(135deg,var(--t1),var(--t2)); }
-  html[data-p] body .bg-amber-50, html[data-p] body .bg-amber-100{ background-image:linear-gradient(135deg,var(--t2),var(--t3)); }
-  html[data-p] body .bg-indigo-50, html[data-p] body .bg-indigo-100{ background-image:linear-gradient(135deg,var(--t3),var(--t1)); }
-  html:not([data-p]) body .bg-emerald-500, html:not([data-p]) body .bg-emerald-600, html:not([data-p]) body .bg-indigo-600{ background-image:linear-gradient(135deg,hsl(calc(var(--h) + 0),65%,76%),hsl(calc(var(--h) + 50),75%,82%)); }
-  html:not([data-p]):not(.dark) body .bg-emerald-50, html:not([data-p]):not(.dark) body .bg-emerald-100{ background-image:linear-gradient(135deg,hsl(calc(var(--h) + 0),65%,92%),hsl(calc(var(--h) + 50),75%,95%)); }
-  html:not([data-p]):not(.dark) body .bg-amber-50, html:not([data-p]):not(.dark) body .bg-amber-100{ background-image:linear-gradient(135deg,#fff1cc,#ffe4ec); }
-  html:not([data-p]):not(.dark) body .bg-indigo-50, html:not([data-p]):not(.dark) body .bg-indigo-100{ background-image:linear-gradient(135deg,#e8e6ff,#fce8f8); }
-  html:not([data-p]).dark body .bg-emerald-50, html:not([data-p]).dark body .bg-emerald-100{ background-image:linear-gradient(135deg,hsl(calc(var(--h) + 0),45%,17%),hsl(calc(var(--h) + 50),45%,11%)); }
-  html:not([data-p]).dark body .bg-amber-50, html:not([data-p]).dark body .bg-amber-100{ background-image:linear-gradient(135deg,#3a2a08,#2d1420); }
-  html:not([data-p]).dark body .bg-indigo-50, html:not([data-p]).dark body .bg-indigo-100{ background-image:linear-gradient(135deg,#241f55,#2c1238); }
+}
+
+.screen {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: calc(24px + env(safe-area-inset-top)) 20px 32px;
+}
+
+/* ---------- Typography ---------- */
+h1, h2, p { margin: 0; }
+
+.screen-title {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+}
+
+.subtitle {
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+.money { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 500; letter-spacing: -0.02em; }
+.money-lg {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.hint {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  margin-top: 10px;
+}
+.hint-warn {
+  color: var(--warn);
+  background: var(--warn-soft);
+  border-left: 2px solid var(--warn);
+  padding: 8px 10px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+/* ---------- Header ---------- */
+.screen-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.home-header {
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+}
+.home-header .eyebrow { margin-bottom: 6px; }
+
+/* ---------- Sections (replaces cards) ---------- */
+.section { padding: 20px 0; border-top: 1px solid var(--border); }
+.section:first-of-type { border-top: none; padding-top: 0; }
+.section-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  background: none;
+  color: inherit;
+  text-decoration: none;
+}
+.btn:active { opacity: .85; }
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.btn-primary { background: var(--ink); color: var(--surface); }
+.btn-primary:hover { background: #000; }
+html.dark .btn-primary:hover { background: #fff; color: var(--ink); }
+
+.btn-outline { border-color: var(--border-strong); color: var(--ink); }
+.btn-outline:hover { background: var(--paper); }
+
+
+.btn-danger { color: var(--accent); border-color: var(--border-strong); }
+.btn-danger:hover { border-color: var(--accent); }
+
+.btn-block { width: 100%; }
+.btn-sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
+
+/* Small icon-only buttons */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px; height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  cursor: pointer;
+  padding: 0;
+}
+.icon-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+.icon-btn.danger { color: var(--accent); border-color: var(--border); }
+.icon-btn.danger:hover { border-color: var(--accent); background: var(--accent-soft); }
+.icon-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.icon-btn[disabled] { opacity: .35; cursor: not-allowed; }
+
+/* Text link (inline actions) */
+.link {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.link:hover { text-decoration-thickness: 2px; }
+
+/* ---------- Inputs ---------- */
+.field {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+.field:focus { outline: none; border-color: var(--ink); }
+.field::placeholder { color: var(--ink-faint); }
+.field[aria-invalid="true"] { border-color: var(--accent); }
+
+.field-ghost {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-style: dashed;
+  border-color: var(--border);
+  background: transparent;
+  font-size: 13px;
+}
+.field-ghost:focus { border-style: solid; }
+
+select.field {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%238b8279' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 34px;
+}
+
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.error {
+  font-size: 12px;
+  color: var(--accent);
+  margin-top: 6px;
+}
+
+/* ---------- Chips ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--paper);
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.chip-accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip-positive { background: var(--positive-soft); color: var(--positive); border-color: transparent; }
+.chip-tap { cursor: pointer; min-height: 40px; padding: 4px 14px; font-size: 13px; }
+.chip-tap:hover { border-color: var(--border-strong); color: var(--ink); }
+
+/* ---------- Progress ---------- */
+.progress {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+/* ---------- Goal hero ---------- */
+.goal-hero { padding-top: 4px; }
+.goal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.goal-title {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  color: var(--ink);
+  margin-top: 4px;
+}
+.goal-photo {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  margin-bottom: 14px;
+}
+.goal-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+.goal-stats .eyebrow { margin-bottom: 4px; }
+.goal-stats .money { font-size: 15px; color: var(--ink); }
+
+/* ---------- Bucket rows ---------- */
+.bucket-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+}
+.bucket-row + .bucket-row { border-top: 1px solid var(--border); }
+.bucket-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.bucket-dot { width: 6px; height: 6px; border-radius: 50%; }
+.dot-self { background: var(--accent); }
+.dot-food { background: var(--warn); }
+.dot-emergency { background: var(--positive); }
+.bucket-amount {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+/* ---------- Goal queue rows ---------- */
+.queue-row {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.queue-row:last-child { border-bottom: none; }
+.queue-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.queue-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: -0.005em;
+}
+.queue-meta {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+.queue-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.queue-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.queue-percent {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+/* ---------- Swap rows ---------- */
+.swap-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 0;
+}
+.swap-row + .swap-row { border-top: 1px solid var(--border); }
+.swap-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: left;
+}
+.swap-btn:hover { border-color: var(--ink); }
+.swap-btn[disabled] { border-style: dashed; cursor: not-allowed; }
+.swap-btn[disabled] .swap-left, .swap-btn[disabled] .swap-amount { color: var(--ink-muted); }
+.swap-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--ink);
+}
+.swap-left .swap-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.swap-amount {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* ---------- History / ledger ---------- */
+.tx {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.tx:last-child { border-bottom: none; }
+.tx-icon {
+  flex-shrink: 0;
+  color: var(--ink-faint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+}
+.tx-body { flex: 1; min-width: 0; }
+.tx-title {
+  font-size: 14px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tx-meta {
+  font-size: 11px;
+  color: var(--ink-faint);
+  margin-top: 2px;
+}
+.tx-amount {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.tx-amount.pos { color: var(--positive); }
+.tx-amount.neg { color: var(--accent); }
+.tx-del {
+  flex-shrink: 0;
+  width: 44px; height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  color: var(--ink-faint);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  padding: 0;
+}
+.tx-del:hover { color: var(--accent); background: var(--accent-soft); }
+
+/* ---------- Bottom nav ---------- */
+.nav {
+  flex-shrink: 0;
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 58px;
+  padding: 8px 0;
+  border: none;
+  background: none;
+  color: var(--ink-faint);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.nav button:hover { color: var(--ink-muted); }
+.nav button[aria-current="page"] { color: var(--ink); }
+.nav button[aria-current="page"] svg { color: var(--accent); }
+.nav button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+
+/* ---------- Modal ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(20, 17, 12, .55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  overflow: auto;
+}
+@media (min-width: 640px) { .modal-backdrop { align-items: center; } }
+
+.modal {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-header {
+  padding: 20px 20px 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.modal-title {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.modal-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+.modal-body { padding: 16px 20px; overflow-y: auto; flex: 1; }
+.modal-footer {
+  padding: 12px 20px 20px;
+  display: flex;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* ---------- Segmented control ---------- */
+.segmented {
+  display: flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.seg {
+  flex: 1;
+  min-height: 44px;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.seg + .seg { border-left: 1px solid var(--border-strong); }
+.seg[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+
+/* ---------- Accent swatches ---------- */
+.swatches { display: flex; gap: 10px; }
+.swatch {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.06);
+}
+.swatch[aria-pressed="true"] {
+  border-color: var(--ink);
+}
+.swatch:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- Toast ---------- */
+.toast-region {
+  position: fixed;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 20px;
+  pointer-events: none;
+  z-index: 50;
+}
+.toast {
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px -12px rgba(0,0,0,.35);
+  max-width: 100%;
+}
+
+/* ---------- Empty states ---------- */
+.empty {
+  padding: 28px 8px;
+  text-align: center;
+  color: var(--ink-faint);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ---------- Welcome ---------- */
+.welcome {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: calc(32px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom));
+  background: var(--surface);
+}
+.welcome-mark {
+  width: 52px; height: 52px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 30px;
+  margin-bottom: 28px;
+}
+.welcome h1 {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+.welcome p {
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+.welcome .field-label { margin-top: 4px; }
+.welcome .field { margin-bottom: 12px; }
+.welcome-note {
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink-faint);
+  margin-top: 16px;
+}
+
+/* ---------- Utility ---------- */
+.swap-btn.bought, .swap-btn.bought[disabled]{ position:relative; opacity:1; animation:bought .6s ease-out; }
+.bought-tag{ position:absolute; left:50%; top:6px; transform:translateX(-50%); font-weight:700; color:var(--warn); pointer-events:none; animation:float-up .9s ease-out forwards; }
+@keyframes bought{ 30%{ transform:scale(1.04); background:var(--paper); } }
+@keyframes float-up{ to{ transform:translate(-50%, -32px); opacity:0; } }
+@media (prefers-reduced-motion:reduce){ .swap-btn.bought, .bought-tag{ animation:none; } }
+.bucket-row{ padding:12px 14px; background:var(--paper); border-radius:var(--radius); }
+.bucket-row + .bucket-row{ border-top:0; margin-top:8px; }
+.btn, .icon-btn, .swap-btn, .chip-tap{ transition:transform .12s, background-color .15s, border-color .15s; }
+.btn:active, .icon-btn:active, .swap-btn:active{ transform:scale(.97); }
+@media (prefers-reduced-motion:reduce){ .btn, .icon-btn, .swap-btn, .chip-tap{ transition:none; } }
+.field-ghost, .btn-sm, .link, .chip-tap, input[type="range"]{ min-height:44px; }
+.swatch{ width:44px; height:44px; }
+.form-box{ background:var(--paper); border-radius:var(--radius); padding:16px; margin-bottom:20px; }
 </style>
 </head>
-<body class="font-sans antialiased text-slate-800">
+<body>
 <div id="app"></div>
 <noscript><p style="padding:24px;font-family:system-ui">Tipid Goals needs JavaScript. Please turn it on, then reload this page.</p></noscript>
 
@@ -144,7 +759,7 @@
 
 /* ============================= 1. STORAGE KEY & SEED ============================= */
 
-var STORAGE_KEY = 'saloSavings.state.v1';
+var STORAGE_KEY = 'tipidGoals.state.v1';
 
 function seedState(){
   return {
@@ -152,17 +767,17 @@ function seedState(){
     weeklySavings: 200,
     buckets: { selfCare: 0, food: 0, emergency: 0 },
     goals: [],
+    funds: [],
     activeGoalId: null,
     cravings: [
-      { id: 'c1', label: 'Street Food', amount: 50, icon: 'bowl' },
-      { id: 'c2', label: 'Iced Coffee', amount: 65, icon: 'coffee' },
-      { id: 'c3', label: 'Milk Tea', amount: 120, icon: 'cup' }
+      { id: 'c1', label: 'Street food', amount: 50, icon: 'bowl' },
+      { id: 'c2', label: 'Iced coffee', amount: 65, icon: 'coffee' },
+      { id: 'c3', label: 'Milk tea', amount: 120, icon: 'cup' }
     ],
     transactions: [],
     userName: '',
     onboarded: false,
-    hue: 155,
-    palette: 'blush',
+    accent: 'rust',
     allocation: { self: 40, food: 40, emergency: 20 },
     theme: 'auto',
     activeScreen: 'home',
@@ -175,7 +790,7 @@ function seedState(){
 var state;
 
 var storageDown = false, saveWarned = false, loadNote = null;
-var TX_TYPES = { savings:'savings', foodSpend:'food', cravingSwap:'selfCare', purchase:'selfCare', emergencySpend:'emergency' };
+var TX_TYPES = { savings:'savings', foodSpend:'food', cravingSwap:'selfCare', purchase:'selfCare', emergencySpend:'emergency', fundIn:'fund', fundOut:'fund' };
 
 function freshState(){ var s = seedState(); reconcile(s); allocate(s); return s; }
 function migrate(p){
@@ -203,20 +818,21 @@ function sanitize(p){
   p.buckets = { selfCare: num(b.selfCare), food: num(b.food), emergency: num(b.emergency) };
   p.goals = unique(list(p.goals).filter(function(g){ return num(g.price); }), 'g');
   p.goals.forEach(function(g){ g.name = text(g.name, 60, 'Goal'); g.price = num(g.price); g.saved = Math.min(num(g.saved), g.price); g.targetDate = validDate(g.targetDate); g.image = validImage(g.image); });
+  p.funds = unique(list(p.funds).filter(function(f){ return num(f.target) && validDate(f.due); }), 'f');
+  p.funds.forEach(function(f){ f.name = text(f.name, 40, 'Fund'); f.target = num(f.target); f.saved = num(f.saved); });
   p.cravings = unique(list(Array.isArray(p.cravings) ? p.cravings : seedState().cravings).filter(function(c){ return num(c.amount); }), 'c');
-  p.cravings.forEach(function(c){ c.label = text(c.label, 40, 'Craving swap'); c.amount = num(c.amount); if (!Object.prototype.hasOwnProperty.call(ICON_PATHS, c.icon)) c.icon = 'sparkle'; });
+  p.cravings.forEach(function(c){ c.label = text(c.label, 40, 'Craving swap'); c.amount = num(c.amount); if (!Object.prototype.hasOwnProperty.call(ICON_PATHS, c.icon)) c.icon = 'cup'; });
   p.transactions = unique(list(p.transactions).filter(function(t){
     return t.id && Number.isFinite(t.amount) && Number.isFinite(t.ts) && Math.abs(t.ts) < 8e15 && Object.prototype.hasOwnProperty.call(TX_TYPES, t.type);
   }), 't').sort(function(a, z){ return z.ts - a.ts; }).slice(0, 500);
   p.transactions.forEach(function(t){
     t.label = text(t.label, 60, 'Entry');
-    if (['savings','selfCare','food','emergency'].indexOf(t.bucket) < 0) t.bucket = TX_TYPES[t.type];
+    if (['savings','selfCare','food','emergency','fund'].indexOf(t.bucket) < 0) t.bucket = TX_TYPES[t.type];
   });
   p.weeklySavings = num(p.weeklySavings) || 200;
   if (!p.goals.some(function(g){ return g.id === p.activeGoalId; })) p.activeGoalId = p.goals.length ? p.goals[0].id : null;
   if (['home','goals','cravings','history'].indexOf(p.activeScreen) < 0) p.activeScreen = 'home';
-  if (['pastel','blush','ember','violet','dusk'].indexOf(p.palette) < 0) p.palette = 'blush';
-  p.hue = parsePositiveInt(p.hue, 360) || 155;
+  if (['rust','moss','ink','plum'].indexOf(p.accent) < 0) p.accent = 'rust';
   var al = p.allocation || {}, as = parsePositiveInt(al.self, 100) || 0, af = parsePositiveInt(al.food, 100) || 0;
   if (!p.allocation || as + af > 100){ as = 40; af = 40; }
   p.allocation = { self: as, food: af, emergency: 100 - as - af };
@@ -235,7 +851,10 @@ function sanitize(p){
 }
 function loadState(){
   var raw = null;
-  try { raw = localStorage.getItem(STORAGE_KEY); } catch(e){ storageDown = true; }
+  try {
+    // falls back to the old key once, so data saved before the rename is kept
+    raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('saloSavings.state.v1');
+  } catch(e){ storageDown = true; }
   if (!raw) return freshState();
   try { return sanitize(JSON.parse(raw)); }
   catch(e){
@@ -249,9 +868,10 @@ function saveState(){
     var toSave = JSON.parse(JSON.stringify(state));
     toSave.ui = { drafts: {} };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+    saveWarned = false;
     return true;
   } catch(e){
-    if (!saveWarned){ saveWarned = true; showToast('Couldn\u2019t save on this device \u2014 data will be lost on reload. Try Export in Settings.', 6000); }
+    if (!saveWarned){ saveWarned = true; showToast('Couldn\u2019t save on this device. Data will be lost on reload. Try Export in Settings.', 6000); }
     return false;
   }
 }
@@ -270,7 +890,7 @@ function importData(file){
     try { next = sanitize(JSON.parse(reader.result)); }
     catch(e){ showToast(e.message === 'newer' ? 'That backup is from a newer version.' : 'That file isn\u2019t a valid backup.'); return; }
     askConfirm('Replace all current data with this backup?', function(){
-      state = next; fieldErrors = {}; resetForm('goal'); resetForm('craving'); historyMonth = null;
+      state = next; fieldErrors = {}; fundFormOpen = false; resetForm('goal'); resetForm('craving'); historyMonth = null;
       saveState(); render(); showToast('Backup restored.');
     });
   };
@@ -293,7 +913,6 @@ function reconcile(s){
 
 function activeGoal(){ return state.goals.find(function(g){ return g.id === state.activeGoalId; }) || null; }
 function totalSaved(){ return state.goals.reduce(function(s,g){ return s + g.saved; }, 0); }
-function unallocated(){ return state.buckets.selfCare - totalSaved(); }
 function isUnlocked(g){ return !!g && g.saved >= g.price; }
 
 function allocate(s){
@@ -310,7 +929,7 @@ function promoteNext(){
 
 /* ============================= 4. COMMIT PIPELINE ============================= */
 
-var noteKey = null; // note field belonging to the tapped log button
+var noteKey = null;
 function commit(mutatorFn){
   var count = state.transactions.length;
   mutatorFn();
@@ -318,7 +937,7 @@ function commit(mutatorFn){
     var note = String(state.ui.drafts[noteKey] || '').trim().slice(0, 60);
     if (note) state.transactions[0].note = note;
     delete state.ui.drafts[noteKey];
-    if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(10);
+    if (navigator.vibrate) navigator.vibrate(8);
   }
   reconcile(state);
   state.transactions = state.transactions.slice(0, 500);
@@ -332,10 +951,10 @@ function splitOf(x){
 }
 function splitText(x){
   var p = splitOf(x);
-  return peso(p[0]) + ' \u2192 Self-Care \u00B7 ' + peso(p[1]) + ' \u2192 Food \u00B7 ' + peso(p[2]) + ' \u2192 Emergency';
+  return peso(p[0]) + ' self-care \u00B7 ' + peso(p[1]) + ' food \u00B7 ' + peso(p[2]) + ' emergency';
 }
 function noteField(key, frameId){
-  return '<input id="' + key + '-' + frameId + '" data-draft-key="' + key + '" type="text" maxlength="60" placeholder="Note (optional)" aria-label="Note" class="w-full rounded-xl border border-slate-300 bg-white px-3 mb-2 text-base" />';
+  return '<label class="field-label" style="margin-top:10px" for="' + key + '-' + frameId + '">Note (optional)</label><input id="' + key + '-' + frameId + '" data-draft-key="' + key + '" type="text" maxlength="60" class="field field-ghost" />';
 }
 function validDate(v){ return /^\d{4}-\d{2}-\d{2}$/.test(v || '') && !isNaN(new Date(v + 'T00:00:00')) ? v : ''; }
 function targetHint(g){
@@ -344,20 +963,18 @@ function targetHint(g){
   var end = new Date(date + 'T00:00:00'), today = new Date(); today.setHours(0, 0, 0, 0);
   var label = end.toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
   var days = Math.round((end - today) / 86400000);
-  var warn = function(text){ return '<p class="text-sm rounded-xl bg-amber-50 text-amber-700 p-2 my-2">\u26A0\uFE0F ' + text + '</p>'; };
-  if (days < 0) return warn('Target date ' + label + ' has passed. ' + peso(left) + ' to go.');
+  if (days < 0) return '<p class="hint hint-warn">Target date ' + label + ' has passed. ' + peso(left) + ' to go.</p>';
   var need = Math.ceil(left / Math.max(1, Math.ceil(days / 7)));
   var have = g.id === state.activeGoalId ? splitOf(state.weeklySavings)[0] : 0;
-  if (have >= need) return '<p class="text-sm text-slate-500 my-2">On track for ' + label + ' (' + peso(need) + '/week needed).</p>';
-  return warn('You need ' + peso(need) + '/week to hit this by ' + label + ' \u2014 you\u2019re at ' + peso(have) + '.' + (g.id === state.activeGoalId ? '' : ' Set it as active to fund it.'));
+  if (have >= need) return '<p class="hint">On pace for ' + label + '. Need ' + peso(need) + '/week.</p>';
+  return '<p class="hint hint-warn">Need ' + peso(need) + '/week to reach ' + label + '. You\u2019re at ' + peso(have) + '.' + (g.id === state.activeGoalId ? '' : ' Set as active to fund it.') + '</p>';
 }
 function validImage(v){ return typeof v === 'string' && v.length < 300000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v) ? v : ''; }
 function goalPhoto(g){
-  return validImage(g.image) ? '<img src="' + g.image + '" alt="' + esc(g.name) + '" class="w-full rounded-xl mb-3" style="height:140px;object-fit:cover">' : '';
+  return validImage(g.image) ? '<img src="' + g.image + '" alt="' + esc(g.name) + '" class="goal-photo">' : '';
 }
-// shrink the picked photo so it fits in device storage
 function readGoalPhoto(file){
-  var url = URL.createObjectURL(file), img = new Image();
+  var url = URL.createObjectURL(file), img = new Image(), form = goalFormOpen;
   img.onload = function(){
     var k = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement('canvas');
     c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
@@ -365,6 +982,7 @@ function readGoalPhoto(file){
     x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
     x.drawImage(img, 0, 0, c.width, c.height);
     URL.revokeObjectURL(url);
+    if (form !== goalFormOpen) return;
     state.ui.drafts.goalImage = c.toDataURL('image/jpeg', 0.7);
     render();
   };
@@ -375,7 +993,7 @@ function streak(){
   var weeks = {};
   state.transactions.forEach(function(t){ if (t.type === 'savings') weeks[weekStart(t.ts)] = true; });
   var d = new Date(weekStart(Date.now())), n = 0;
-  if (!weeks[d.getTime()]) d.setDate(d.getDate() - 7); // this week can still be logged
+  if (!weeks[d.getTime()]) d.setDate(d.getDate() - 7);
   while (weeks[d.getTime()]){ n++; d.setDate(d.getDate() - 7); }
   return n;
 }
@@ -402,11 +1020,9 @@ function parsePositiveInt(raw, max){
   return n;
 }
 
-var toastTimer = null;
-var toastMessage = null;
-var toastHold = 0;
+var toastTimer = null, toastMessage = null, toastHold = 0;
 function toastHtml(){
-  return toastMessage ? '<div class="bg-slate-900 text-white text-sm font-medium rounded-full px-4 py-2 shadow-lg">' + esc(toastMessage) + '</div>' : '';
+  return toastMessage ? '<div class="toast">' + esc(toastMessage) + '</div>' : '';
 }
 function paintToast(){
   var region = document.querySelector('[data-toast-region]');
@@ -418,32 +1034,18 @@ function showToast(msg, ms){
   toastMessage = msg;
   paintToast();
   if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ toastMessage = null; paintToast(); }, ms || 2500);
+  toastTimer = setTimeout(function(){ toastMessage = null; toastHold = 0; paintToast(); }, ms || 2200);
 }
 
-/* ============================= 6. STATIC CLASS MAPS ============================= */
-
-var BUCKET = {
-  selfCare: { card: 'bg-emerald-50 ring-emerald-200', text: 'text-emerald-700', chip: 'bg-emerald-100 text-emerald-700' },
-  food:     { card: 'bg-amber-50 ring-amber-200',   text: 'text-amber-700',     chip: 'bg-amber-100 text-amber-700' },
-  emergency:{ card: 'bg-indigo-50 ring-indigo-200', text: 'text-indigo-700', chip: 'bg-indigo-100 text-indigo-700' }
-};
-
-var TX_ICON = {
-  savings: 'wallet',
-  foodSpend: 'coffee',
-  cravingSwap: 'sparkle',
-  purchase: 'bag',
-  emergencySpend: 'bolt'
-};
+/* ============================= 6. ICONS ============================= */
 
 var ICON_PATHS = {
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   home:   '<path d="M3 11l9-7 9 7"/><path d="M5 10v9a1 1 0 0 0 1 1h3v-6h6v6h3a1 1 0 0 0 1-1v-9"/>',
   star:   '<path d="M12 3l2.5 5.5L20 9l-4.2 3.9L17 19l-5-3.1L7 19l1.2-6.1L4 9l5.5-.5z"/>',
   cup:    '<path d="M8 3h8l-1 2.2H9z"/><path d="M7 5.2h10L15.6 19a2 2 0 0 1-2 1.8h-3.2a2 2 0 0 1-2-1.8z"/><path d="M9.5 9.5h5"/>',
   wallet: '<rect x="2.5" y="6.5" width="19" height="12" rx="2"/><path d="M2.5 10h19"/><circle cx="16.5" cy="14" r="1.2" fill="currentColor" stroke="none"/>',
   coffee: '<path d="M4.5 8.5h11v5.5a4 4 0 0 1-4 4h-3a4 4 0 0 1-4-4z"/><path d="M15.5 9.8h1.8a2 2 0 0 1 0 4h-1.8"/><path d="M7 3.5c-.6 1 .6 1.6 0 2.8"/><path d="M10 3.5c-.6 1 .6 1.6 0 2.8"/>',
-  sparkle:'<path d="M12 3l1.3 4.7L18 9l-4.7 1.3L12 15l-1.3-4.7L6 9l4.7-1.3z"/>',
   bag:    '<path d="M6 7.5h12l1 12.5H5z"/><path d="M9 7.5a3 3 0 0 1 6 0"/>',
   bowl:   '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M12 11V5.5"/><path d="M9 11c0-1.8.9-2.7.9-4.5"/><path d="M15 11c0-1.8-.9-2.7-.9-4.5"/>',
   dot:    '<circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>',
@@ -453,13 +1055,15 @@ var ICON_PATHS = {
   trash:  '<path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/>',
   bolt:   '<path d="M13 2L4 14h7l-1 8 10-13h-7z"/>',
   gear:   '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
-  clock:  '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+  clock:  '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  x:      '<path d="M18 6L6 18M6 6l12 12"/>',
+  undo:   '<path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-7.7L3 8"/>'
 };
 
 function icon(name, size){
   size = size || 18;
   var paths = ICON_PATHS[name] || ICON_PATHS.dot;
-  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
 }
 
 /* ============================= 7. ACTIONS ============================= */
@@ -482,13 +1086,13 @@ function logWeeklySavings(amountRaw){
     state.transactions.unshift({ id: uid('t'), split: splitOf(x), type: 'savings', label: 'Weekly savings', amount: x, bucket: 'savings', ts: Date.now() });
   });
   var kept = splitOf(x)[0];
-  showToast(kept ? 'Nice! ' + peso(kept) + ' tucked away for you.' : 'Logged ' + peso(x) + ' to your Emergency fund.');
+  showToast(peso(x) + ' saved' + (kept ? ' \u00B7 ' + peso(kept) + ' went to self-care.' : '.'));
 }
 
 function logFoodSpend(amountRaw){
   var x = parsePositiveInt(amountRaw);
   if (x === null || x > state.buckets.food){
-    setFieldError('foodSpendInput', x === null ? 'Enter a whole number above \u20B10.' : 'Only ' + peso(state.buckets.food) + ' left in your Food Fund.');
+    setFieldError('foodSpendInput', x === null ? 'Enter a whole number above \u20B10.' : 'Only ' + peso(state.buckets.food) + ' left in Food.');
     return;
   }
   clearFieldError('foodSpendInput');
@@ -497,13 +1101,13 @@ function logFoodSpend(amountRaw){
     state.buckets.food -= x;
     state.transactions.unshift({ id: uid('t'), type: 'foodSpend', label: 'Food spend', amount: -x, bucket: 'food', ts: Date.now() });
   });
-  showToast('Logged ' + peso(x) + '. Still on track.');
+  showToast(peso(x) + ' logged.');
 }
 
 function logEmergencySpend(amountRaw){
   var x = parsePositiveInt(amountRaw);
   if (x === null || x > state.buckets.emergency){
-    setFieldError('emergencySpendInput', x === null ? 'Enter a whole number above \u20B10.' : 'Only ' + peso(state.buckets.emergency) + ' left in your Emergency Fund.');
+    setFieldError('emergencySpendInput', x === null ? 'Enter a whole number above \u20B10.' : 'Only ' + peso(state.buckets.emergency) + ' left in Emergency.');
     return;
   }
   clearFieldError('emergencySpendInput');
@@ -512,13 +1116,13 @@ function logEmergencySpend(amountRaw){
     state.buckets.emergency -= x;
     state.transactions.unshift({ id: uid('t'), type: 'emergencySpend', label: 'Emergency spend', amount: -x, bucket: 'emergency', ts: Date.now() });
   });
-  showToast('Logged ' + peso(x) + ' from Emergency. You\u2019re covered.');
+  showToast(peso(x) + ' logged.');
 }
 
 function cravingSwap(amountRaw, label){
   var x = parsePositiveInt(amountRaw);
   if (x === null || x > state.buckets.food){
-    setFieldError('swapInput', x === null ? 'Enter a whole number above \u20B10.' : 'Only ' + peso(state.buckets.food) + ' left in your Food Fund.');
+    setFieldError('swapInput', x === null ? 'Enter a whole number above \u20B10.' : 'Only ' + peso(state.buckets.food) + ' left in Food.');
     return;
   }
   clearFieldError('swapInput');
@@ -530,7 +1134,7 @@ function cravingSwap(amountRaw, label){
     allocate();
     state.transactions.unshift({ id: uid('t'), type: 'cravingSwap', label: label || 'Craving swap', amount: x, bucket: 'selfCare', ts: Date.now() });
   });
-  showToast('You skipped it \u2014 ' + peso(x) + ' closer to your goal.');
+  showToast('Skipped \u00B7 ' + peso(x) + ' to self-care.');
 }
 
 function addCraving(label, amountRaw){
@@ -543,10 +1147,10 @@ function addCraving(label, amountRaw){
   if (Object.keys(errs).length){ setCravingFormErrors(errs); return; }
   clearCravingFormErrors();
   commit(function(){
-    state.cravings.push({ id: uid('c'), label: n, amount: amt, icon: 'sparkle' });
+    state.cravings.push({ id: uid('c'), label: n, amount: amt, icon: 'cup' });
     resetForm('craving');
   });
-  showToast('Added to your swaps.');
+  showToast('Swap added.');
 }
 
 function editCraving(id, label, amountRaw){
@@ -564,16 +1168,16 @@ function editCraving(id, label, amountRaw){
     c.amount = amt;
     resetForm('craving');
   });
-  showToast('Swap updated.');
+  showToast('Updated.');
 }
 
 function deleteCraving(id){
   askConfirm('Delete this swap option?', function(){
-  commit(function(){
-    state.cravings = state.cravings.filter(function(c){ return c.id !== id; });
-    if (cravingFormOpen === id) resetForm('craving');
-  });
-  showToast('Swap removed.');
+    commit(function(){
+      state.cravings = state.cravings.filter(function(c){ return c.id !== id; });
+      if (cravingFormOpen === id) resetForm('craving');
+    });
+    showToast('Removed.');
   });
 }
 
@@ -593,7 +1197,7 @@ function addGoal(name, priceRaw){
     allocate();
     resetForm('goal');
   });
-  showToast('Added to your wishlist.');
+  showToast('Goal added.');
 }
 
 function editGoal(id, name, priceRaw){
@@ -615,7 +1219,7 @@ function editGoal(id, name, priceRaw){
     allocate();
     resetForm('goal');
   });
-  showToast('Goal updated.');
+  showToast('Updated.');
 }
 
 function reorderGoal(id, dir){
@@ -640,21 +1244,21 @@ function setActiveGoal(id){
 
 function deleteGoal(id){
   askConfirm('Delete this goal from your wishlist?', function(){
-  commit(function(){
-    var wasActive = state.activeGoalId === id;
-    state.goals = state.goals.filter(function(g){ return g.id !== id; });
-    if (wasActive) promoteNext();
-    if (goalFormOpen === id) resetForm('goal');
-    allocate();
-  });
-  showToast('Goal removed.');
+    commit(function(){
+      var wasActive = state.activeGoalId === id;
+      state.goals = state.goals.filter(function(g){ return g.id !== id; });
+      if (wasActive) promoteNext();
+      if (goalFormOpen === id) resetForm('goal');
+      allocate();
+    });
+    showToast('Removed.');
   });
 }
 
 function markPurchased(id){
   var g = state.goals.find(function(x){ return x.id === id; });
   if (!g || !isUnlocked(g)) return;
-  askConfirm('Mark \u2018' + g.name + '\u2019 as purchased for ' + peso(g.price) + '? This moves ' + peso(g.price) + ' out of Self-Care.', function(){
+  askConfirm('Mark \u2018' + g.name + '\u2019 as purchased for ' + peso(g.price) + '? This moves ' + peso(g.price) + ' out of self-care.', function(){
     commit(function(){
       var wasActive = state.activeGoalId === id;
       state.buckets.selfCare -= g.price;
@@ -664,13 +1268,15 @@ function markPurchased(id){
       if (goalFormOpen === id) resetForm('goal');
       allocate();
     });
-    showToast('Yours! On to the next goal.');
+    showToast('Purchased.');
   });
 }
 
 function undoButton(){
   var t = state.transactions[0];
-  return t ? '<button type="button" data-action="undo" class="w-full rounded-xl ring-1 ring-slate-300 text-slate-700 text-sm font-semibold px-3">\u21B6 Undo last: ' + esc(t.label) + ' (' + peso(Math.abs(t.amount)) + ')</button>' : '';
+  if (!t) return '';
+  return '<button type="button" data-action="undo" class="btn btn-outline btn-block" style="justify-content:flex-start;gap:10px;color:var(--ink-muted)">' +
+    icon('undo', 15) + '<span style="color:var(--ink)">Undo last</span> <span style="color:var(--ink-faint);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">\u00B7 ' + esc(t.label) + ' (' + peso(Math.abs(t.amount)) + ')</span></button>';
 }
 function removeEntry(id, verb){
   var t = state.transactions.find(function(x){ return x.id === id; });
@@ -678,12 +1284,18 @@ function removeEntry(id, verb){
   askConfirm(verb + ' \u2018' + t.label + '\u2019 (' + peso(Math.abs(t.amount)) + ')?', function(){
     var x = Math.abs(t.amount), b = Object.assign({}, state.buckets);
     var price = t.goal && parsePositiveInt(t.goal.price);
+    if (t.bucket === 'fund'){
+      var f = state.funds.find(function(y){ return y.id === t.fundId; });
+      if (f && f.saved - t.amount < 0){ showToast('Can\u2019t remove. That money was already used.'); return; }
+      commit(function(){ if (f) f.saved -= t.amount; state.transactions.splice(state.transactions.indexOf(t), 1); });
+      return;
+    }
     if (t.type === 'savings'){ var p = t.split || [Math.floor(x * 0.4), Math.floor(x * 0.4), x - 2 * Math.floor(x * 0.4)]; b.selfCare -= p[0]; b.food -= p[1]; b.emergency -= p[2]; }
     else if (t.type === 'foodSpend') b.food += x;
     else if (t.type === 'emergencySpend') b.emergency += x;
     else if (t.type === 'cravingSwap'){ b.selfCare -= x; b.food += x; }
     else b.selfCare += x;
-    if (b.selfCare < 0 || b.food < 0 || b.emergency < 0 || (t.type === 'purchase' && !price)){ showToast('Can\u2019t remove it \u2014 that money was already used.'); return; }
+    if (b.selfCare < 0 || b.food < 0 || b.emergency < 0 || (t.type === 'purchase' && !price)){ showToast('Can\u2019t remove. That money was already used.'); return; }
     commit(function(){
       state.buckets = b;
       state.transactions.splice(state.transactions.indexOf(t), 1);
@@ -696,21 +1308,21 @@ function removeEntry(id, verb){
         if (a && over > 0) a.saved -= Math.min(a.saved, over);
       }
     });
-    showToast(verb === 'Undo' ? 'Undone.' : 'Entry deleted.');
+    showToast(verb === 'Undo' ? 'Undone.' : 'Deleted.');
   });
 }
 
 function resetAll(){
-  askConfirm('Reset savings to \u20B10 and erase your wishlist and history? Your name and theme stay.', function(){
-    var keep = { userName: state.userName, theme: state.theme, allocation: state.allocation, hue: state.hue, palette: state.palette };
+  askConfirm('Reset savings to \u20B10 and erase your wishlist, sinking funds and history? Your name, theme, accent and weekly split stay.', function(){
+    var keep = { userName: state.userName, theme: state.theme, allocation: state.allocation, accent: state.accent };
     state = freshState();
     state.userName = keep.userName;
     state.theme = keep.theme;
     state.allocation = keep.allocation;
-    state.hue = keep.hue;
-    state.palette = keep.palette;
+    state.accent = keep.accent;
     state.onboarded = true;
-    fieldErrors = {}; goalFormOpen = null; cravingFormOpen = null; settingsOpen = false;
+    fieldErrors = {}; formErrors = {}; cravingFormErrors = {};
+    goalFormOpen = null; cravingFormOpen = null; fundFormOpen = false; settingsOpen = false;
     saveState();
     render();
   });
@@ -719,24 +1331,26 @@ function resetAll(){
 var pending = null;
 function askConfirm(message, onYes){ pending = { message: message, onYes: onYes }; render(); }
 function confirmPanel(){
-  var btn = 'class="flex-1 min-h-[44px] rounded-xl font-semibold ';
-  return '<div data-modal class="fixed inset-0 z-40 flex items-center justify-center p-4" style="background:rgba(0,0,0,.5)">' +
-    '<div role="alertdialog" aria-modal="true" aria-label="Confirm" class="w-full max-w-sm rounded-2xl bg-white p-5">' +
-      '<p class="text-slate-900 mb-4">' + esc(pending.message) + '</p><div class="flex gap-2">' +
-        '<button type="button" data-action="confirm-no" ' + btn + 'ring-1 ring-slate-300 text-slate-700">Cancel</button>' +
-        '<button type="button" data-action="confirm-yes" ' + btn + 'bg-red-600 text-white">Yes, continue</button>' +
-      '</div></div></div>';
+  return '<div data-modal class="modal-backdrop">' +
+    '<div role="alertdialog" aria-modal="true" aria-label="Confirm" class="modal" style="max-width:380px">' +
+      '<div class="modal-header"><h2 class="modal-title" style="font-size:20px">Are you sure?</h2></div>' +
+      '<div class="modal-body"><p style="font-size:14px;color:var(--ink-muted);line-height:1.6">' + esc(pending.message) + '</p></div>' +
+      '<div class="modal-footer">' +
+        '<button type="button" data-action="confirm-no" class="btn btn-outline" style="flex:1">Cancel</button>' +
+        '<button type="button" data-action="confirm-yes" class="btn btn-primary" style="flex:1">Yes, continue</button>' +
+      '</div>' +
+    '</div></div>';
 }
 
 function setActiveScreen(screen){
   commit(function(){ state.activeScreen = screen; });
 }
 
-/* ============================= 8. FORM / FIELD ERROR STATE (transient) ============================= */
+/* ============================= 8. FORM STATE ============================= */
 
 var fieldErrors = {};
 var formErrors = {};
-var goalFormOpen = null; // null | 'add' | goalId
+var goalFormOpen = null;
 
 function setFieldError(key, msg){ fieldErrors[key] = msg; render(); }
 function clearFieldError(key){ if (fieldErrors[key]){ delete fieldErrors[key]; } }
@@ -746,216 +1360,284 @@ function resetForm(kind){
   if (kind === 'goal'){ goalFormOpen = null; formErrors = {}; delete state.ui.drafts.goalName; delete state.ui.drafts.goalPrice; delete state.ui.drafts.goalDate; delete state.ui.drafts.goalImage; }
   else { cravingFormOpen = null; cravingFormErrors = {}; delete state.ui.drafts.cravingLabel; delete state.ui.drafts.cravingAmount; }
 }
-function openGoalForm(id){ resetForm('goal'); goalFormOpen = id; render(); }
+function openGoalForm(id){
+  resetForm('goal'); goalFormOpen = id; render();
+  var screen = document.querySelector('.screen'); if (screen) screen.scrollTop = 0;
+  focusSel('#goalName-mobile');
+}
 function closeGoalForm(){ resetForm('goal'); render(); }
 
-var cravingFormOpen = null; // null | 'add' | cravingId
+var cravingFormOpen = null;
 var cravingFormErrors = {};
 function setCravingFormErrors(errs){ cravingFormErrors = errs; render(); }
 function clearCravingFormErrors(){ cravingFormErrors = {}; }
 function openCravingForm(id){ resetForm('craving'); cravingFormOpen = id; render(); }
 function closeCravingForm(){ resetForm('craving'); render(); }
 
-/* ============================= 9. SCREEN RENDERERS ============================= */
+function weeksFor(g){
+  var left = g.price - g.saved, share = splitOf(state.weeklySavings)[0];
+  return left <= 0 ? 0 : (share ? Math.ceil(left / share) : null);
+}
+function goalHero(g, extra, actions){
+  var pct = Math.min(100, g.saved / g.price * 100), weeks = weeksFor(g);
+  var stat = function(k, v){ return '<div><p class="eyebrow">' + k + '</p><p class="money">' + v + '</p></div>'; };
+  return '<div class="goal-hero" data-goal-row="' + esc(g.id) + '"><div class="goal-head"' + (actions ? ' style="align-items:flex-end"' : '') + '><div style="min-width:0"><p class="eyebrow">Active goal' + (actions ? ', ' + Math.round(pct) + '%' : '') + '</p><h2 class="goal-title">' + esc(g.name) + '</h2></div>' +
+    (actions ? '<div class="queue-actions">' + actions + '</div>' : '<p class="money" style="font-size:22px;flex-shrink:0">' + Math.round(pct) + '<span style="color:var(--ink-faint);font-size:14px">%</span></p>') + '</div>' +
+    goalPhoto(g) + '<div class="progress"><span style="width:' + pct.toFixed(1) + '%"></span></div><div class="goal-stats">' +
+    stat('Saved', peso(g.saved)) + stat('Remaining', peso(Math.max(0, g.price - g.saved))) +
+    stat('Pace', weeks === null ? 'N/A' : (weeks ? weeks + ' wk' : 'Ready')) + '</div>' + targetHint(g) + (extra || '') + '</div>';
+}
+
+/* sinking funds: separate money, never part of the bucket split */
+function weeklyNeed(left, due){
+  var days = Math.round((new Date(due + 'T00:00:00') - new Date().setHours(0, 0, 0, 0)) / 86400000);
+  return Math.ceil(left / Math.max(1, Math.ceil(days / 7)));
+}
+var fundFormOpen = false, goalsTab = 'wishlist';
+function fundsSection(){
+  var input = function(key, label, attrs){
+    return '<div style="margin-bottom:10px"><label class="field-label" for="' + key + '">' + label + '</label><input id="' + key + '" data-draft-key="' + key + '" class="field" ' + attrs + '>' +
+      (fieldErrors[key] ? '<p role="alert" data-err="' + key + '" class="error">' + esc(fieldErrors[key]) + '</p>' : '') + '</div>';
+  };
+  var btn = function(action, id, label, cls){ return '<button type="button" data-action="' + action + '" data-id="' + esc(id) + '" class="btn ' + cls + '">' + label + '</button>'; };
+  return '<section class="section"><div class="section-title-row" style="justify-content:flex-end">' +
+    '<button type="button" data-action="fund-toggle" aria-expanded="' + !!fundFormOpen + '" class="link">' + (fundFormOpen ? 'Cancel' : '+ New fund') + '</button></div>' +
+    (fundFormOpen ? '<div style="background:var(--paper);border-radius:var(--radius);padding:16px;margin-bottom:20px">' + '<h2 class="eyebrow" style="margin-bottom:14px">' + (fundFormOpen === 'add' ? 'New fund' : 'Edit fund') + '</h2>' + input('fundName', 'Name', 'maxlength="40" placeholder="Tuition, gifts, phone repair"') +
+      input('fundTarget', 'Target (\u20B1)', 'inputmode="numeric"') + input('fundDue', 'Due date', 'type="date"') + btn('fund-save', '', fundFormOpen === 'add' ? 'Save fund' : 'Save changes', 'btn-primary btn-block') + '</div>' : '') +
+    (state.funds.length ? state.funds.map(function(f){
+      var left = Math.max(0, f.target - f.saved), label = fullDate(new Date(f.due + 'T00:00:00'));
+      var late = new Date(f.due + 'T00:00:00') < new Date().setHours(0, 0, 0, 0);
+      return '<div class="queue-row"><div class="queue-head"><div style="min-width:0"><p class="queue-name">' + esc(f.name) + '</p><p class="queue-meta">' + peso(f.saved) + ' of ' + peso(f.target) + '</p></div>' +
+        '<div class="queue-actions">' + iconButton('fund-edit', f.id, 'edit', 'Edit ' + esc(f.name)) + iconButton('fund-delete', f.id, 'trash', 'Delete ' + esc(f.name)) + '</div></div>' +
+        '<div class="progress"><span style="width:' + Math.min(100, f.saved / f.target * 100).toFixed(1) + '%"></span></div>' +
+        '<p class="hint' + (late && left ? ' hint-warn' : '') + '" style="margin-bottom:10px">' + (!left ? 'Fully funded for ' + label + '.' : late ? 'Due date ' + label + ' passed. ' + peso(left) + ' short.' : 'Set aside ' + peso(weeklyNeed(left, f.due)) + '/week until ' + label + '.') + '</p>' +
+        '<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0">' + input('fund_' + f.id, 'Amount', 'inputmode="numeric"') + '</div>' +
+        '<div style="display:flex;gap:6px;margin-top:24px">' + btn('fund-add', f.id, 'Add', 'btn-primary') + btn('fund-use', f.id, 'Use', 'btn-outline') + '</div></div></div>';
+    }).join('') : '<p class="empty">Save a little each week for bills you know are coming.</p>') + '</section>';
+}
+function setFundForm(open){
+  fundFormOpen = open;
+  ['fundName','fundTarget','fundDue'].forEach(function(k){ delete state.ui.drafts[k]; delete fieldErrors[k]; });
+}
+function openFundEdit(id){
+  var f = state.funds.find(function(x){ return x.id === id; }); if (!f) return;
+  setFundForm(id);
+  state.ui.drafts.fundName = f.name; state.ui.drafts.fundTarget = String(f.target); state.ui.drafts.fundDue = f.due;
+  render();
+  document.querySelector('.screen').scrollTop = 0;
+  focusSel('#fundName');
+}
+function saveFund(){
+  var name = val('fundName').trim().slice(0, 40), target = parsePositiveInt(val('fundTarget'), 1000000), due = validDate(val('fundDue'));
+  delete fieldErrors.fundName; delete fieldErrors.fundTarget; delete fieldErrors.fundDue;
+  var old = state.funds.find(function(x){ return x.id === fundFormOpen; });
+  if (!name) fieldErrors.fundName = 'Enter a name.';
+  else if (!old && state.funds.length >= 20) fieldErrors.fundName = 'Max 20 funds.';
+  if (!target) fieldErrors.fundTarget = 'Enter a whole number from \u20B11 to \u20B11,000,000.';
+  if (!due) fieldErrors.fundDue = 'Pick a date.';
+  else if (due < new Date().toLocaleDateString('en-CA') && !(old && old.due === due)) fieldErrors.fundDue = 'Pick today or a later date.';
+  if (fieldErrors.fundName || fieldErrors.fundTarget || fieldErrors.fundDue){ render(); return; }
+  commit(function(){
+    if (old){ old.name = name; old.target = target; old.due = due; }
+    else state.funds.push({ id: uid('f'), name: name, target: target, saved: 0, due: due });
+    setFundForm(false);
+  });
+}
+function moveFund(id, sign){
+  var f = state.funds.find(function(x){ return x.id === id; }); if (!f) return;
+  var key = 'fund_' + id, x = parsePositiveInt(val(key), 1000000);
+  if (!x || (sign < 0 && x > f.saved)){ setFieldError(key, x ? 'Only ' + peso(f.saved) + ' in this fund.' : 'Enter a whole number above \u20B10.'); return; }
+  clearFieldError(key);
+  commit(function(){
+    f.saved += sign * x; delete state.ui.drafts[key];
+    state.transactions.unshift({ id: uid('t'), type: sign > 0 ? 'fundIn' : 'fundOut', label: f.name, amount: sign * x, bucket: 'fund', fundId: id, ts: Date.now() });
+  });
+  showToast(peso(x) + (sign > 0 ? ' added to ' : ' used from ') + f.name + '.');
+}
+function deleteFund(id){
+  var f = state.funds.find(function(x){ return x.id === id; }); if (!f) return;
+  askConfirm('Delete \u2018' + f.name + '\u2019? Its ' + peso(f.saved) + ' will no longer be tracked.', function(){
+    commit(function(){ state.funds = state.funds.filter(function(x){ return x.id !== id; }); if (fundFormOpen === id) setFundForm(false); });
+  });
+}
+
+/* ============================= 9. SCREENS ============================= */
 
 function screenHome(frameId){
   var g = activeGoal();
-  var pct = g ? Math.min(100, (g.saved / g.price) * 100) : 0;
-  var remaining = g ? Math.max(0, g.price - g.saved) : 0;
-  var weeklyShare = splitOf(state.weeklySavings)[0];
-  var weeks = !g ? null : (remaining === 0 ? 0 : (weeklyShare === 0 ? null : Math.ceil(remaining / weeklyShare)));
   var unlocked = isUnlocked(g);
+  var streakN = streak();
+  var greeting = state.userName ? 'Kumusta, ' + esc(state.userName) : 'Kumusta';
 
   var heroHtml;
   if (!g){
-    heroHtml =
-      '<div class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm p-5 text-center">' +
-        '<p class="text-slate-500 text-sm leading-relaxed">No goal yet. Add one in Goals.</p>' +
-      '</div>';
+    heroHtml = '<p class="empty" style="text-align:left;padding:8px 0">No active goal yet. Add one in Goals to start.</p>';
   } else if (unlocked){
     heroHtml =
-      '<div class="rounded-2xl bg-emerald-50 ring-1 ring-emerald-200 shadow-sm p-5">' +
-        '<p class="text-emerald-800 font-semibold text-lg mb-1">Unlocked &amp; Ready to Buy!</p>' +
-        '<p class="text-emerald-700 text-sm mb-4">' + esc(g.name) + ' \u2014 ' + peso(g.price) + '</p>' +
-        '<button type="button" data-action="purchase" data-id="' + esc(g.id) + '" class="w-full min-h-[44px] rounded-xl bg-emerald-600 text-white font-semibold focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:outline-none">Mark as Purchased</button>' +
+      '<div class="goal-hero">' +
+        '<span class="chip chip-positive" style="margin-bottom:10px">Goal reached</span>' +
+        '<h2 class="goal-title" style="margin-top:0">' + esc(g.name) + '</h2>' +
+        '<p class="money-lg" style="margin-top:8px;margin-bottom:16px">' + peso(g.price) + '</p>' +
+        '<button type="button" class="btn btn-primary btn-block" data-action="purchase" data-id="' + esc(g.id) + '">Mark as purchased</button>' +
       '</div>';
   } else {
-    heroHtml =
-      '<div class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm p-5">' +
-        '<p class="text-xs uppercase tracking-wide text-slate-400 mb-1" style="letter-spacing:0.02em">Current goal</p>' +
-        '<p class="text-slate-900 font-semibold text-lg mb-3">' + esc(g.name) + '</p>' +
-        '<div class="flex items-end justify-between mb-1">' +
-          '<p class="text-sm text-slate-600">' + peso(g.saved) + ' of ' + peso(g.price) + ' saved</p>' +
-          '<span class="text-xs font-semibold text-emerald-700 bg-emerald-100 rounded-full px-2 py-0.5">' + Math.round(pct) + '%</span>' +
-        '</div>' +
-        goalPhoto(g) +
-        '<div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '" aria-label="' + esc(g.name) + '" class="h-3 w-full rounded-full bg-slate-100 mb-3"><div class="h-3 rounded-full bg-emerald-500" style="width:' + pct.toFixed(1) + '%"></div></div>' +
-        '<p class="text-sm text-slate-500">' + peso(remaining) + ' to go \u00B7 ' + (weeks === null ? '\u2014 weeks' : (weeks === 0 ? 'ready now' : '~' + weeks + ' week' + (weeks===1?'':'s') + ' at ' + peso(weeklyShare) + '/week')) + '</p>' +
-        targetHint(g) +
-      '</div>';
+    heroHtml = goalHero(g);
   }
 
   var draft = state.ui.drafts['weeklyInput'] !== undefined ? state.ui.drafts['weeklyInput'] : String(state.weeklySavings || 200);
   var wNum = parsePositiveInt(draft, 100000) || 0;
-  var pills = [150,200,250,300];
+  var emergencyDraft = state.ui.drafts['emergencySpendInput'] !== undefined ? state.ui.drafts['emergencySpendInput'] : '';
 
   return (
-    '<div class="p-4 space-y-4">' +
-      '<div>' +
-        '<h1 class="text-xl font-semibold text-slate-900 break-words" data-greeting>Hi, ' + esc(state.userName || 'Savvy Student') + '</h1>' +
-        (streak() ? '<p class="text-sm font-semibold text-amber-700">\uD83D\uDD25 ' + streak() + '-week streak</p>' : '') +
-        '<p class="text-sm text-slate-500">Small steps, real savings.</p>' +
-      '</div>' +
-      heroHtml +
-      '<div class="grid grid-cols-1 gap-3">' +
-        bucketCard('selfCare', 'Self-Care &amp; Clothing', peso(state.buckets.selfCare) + ' total \u00B7 ' + peso(totalSaved()) + ' reserved \u00B7 ' + peso(unallocated()) + ' available') +
-        bucketCard('food', 'Guilt-Free Food', peso(state.buckets.food) + ' \u2014 Snacks, coffee, cravings \u2014 no guilt.') +
-        emergencyCard(frameId) +
-      '</div>' +
-      '<div class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm p-4">' +
-        '<p class="font-semibold text-slate-900 mb-2 text-sm">Log weekly savings</p>' +
-        '<label for="weeklyInput-' + frameId + '" class="sr-only">Weekly savings amount</label>' +
-        '<input id="weeklyInput-' + frameId + '" data-draft-key="weeklyInput" inputmode="numeric" type="text" value="' + esc(draft) + '" ' +
-          'class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 text-base focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none mb-2" />' +
-        (fieldErrors.weeklyInput ? '<p role="alert" data-err="weeklyInput" class="text-xs text-red-600 mb-2">' + esc(fieldErrors.weeklyInput) + '</p>' : '') +
-        '<div class="flex gap-2 mb-3 flex-wrap">' +
-          pills.map(function(p){
-            return '<button type="button" data-action="pill-weekly" data-value="' + p + '" class="px-3 min-h-[44px] rounded-full ring-1 ring-slate-300 text-sm font-medium text-slate-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none">' + peso(p) + '</button>';
+    '<div>' +
+      '<header class="home-header">' +
+        '<p class="eyebrow">' + (streakN ? streakN + '-week streak' : 'Let\u2019s start') + '</p>' +
+        '<h1 class="screen-title">' + greeting + '.</h1>' +
+        '<p class="subtitle">Here\u2019s where you stand this week.</p>' +
+      '</header>' +
+
+      '<section class="section" style="padding-top:20px">' + heroHtml + '</section>' +
+
+      '<section class="section">' +
+        '<div class="section-title-row">' +
+          '<p class="eyebrow">Buckets</p>' +
+          '<p class="eyebrow" style="letter-spacing:0.02em;text-transform:none;font-weight:500;color:var(--ink-faint)">Total ' + peso(state.buckets.selfCare + state.buckets.food + state.buckets.emergency) + '</p>' +
+        '</div>' +
+        bucketRow('selfCare', 'Self-care', state.buckets.selfCare) +
+        bucketRow('food', 'Food', state.buckets.food) +
+        bucketRow('emergency', 'Emergency', state.buckets.emergency) +
+      '</section>' +
+
+      '<section class="section">' +
+        '<p class="eyebrow">Log savings</p>' +
+        '<label for="weeklyInput-' + frameId + '" class="field-label" style="margin-top:12px">Weekly savings amount</label>' +
+          '<div style="display:flex;gap:8px;margin-top:12px">' +
+          '<input id="weeklyInput-' + frameId + '" data-draft-key="weeklyInput" inputmode="numeric" type="text" value="' + esc(draft) + '" class="field mono" style="flex:1" />' +
+          '<button type="button" data-action="log-weekly" class="btn btn-primary">Save</button>' +
+        '</div>' +
+        (fieldErrors.weeklyInput ? '<p role="alert" data-err="weeklyInput" class="error">' + esc(fieldErrors.weeklyInput) + '</p>' : '') +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' +
+          [150,200,250,300].map(function(p){
+            return '<button type="button" data-action="pill-weekly" data-value="' + p + '" class="chip chip-tap">' + peso(p) + '</button>';
           }).join('') +
         '</div>' +
         noteField('weeklyNote', frameId) +
-        '<p data-split class="text-xs text-slate-500 mb-3">' + splitText(wNum) + '</p>' +
-        '<button type="button" data-action="log-weekly" class="w-full min-h-[44px] rounded-xl bg-emerald-600 text-white font-semibold focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:outline-none">Log Weekly Savings</button>' +
-      '</div>' +
-      undoButton() +
+        '<p class="hint" data-split>' + splitText(wNum) + '</p>' +
+      '</section>' +
+
+      '<section class="section">' +
+        '<p class="eyebrow">Emergency spend</p>' +
+        '<label for="emergencySpendInput-' + frameId + '" class="field-label" style="margin-top:12px">Emergency spend amount</label>' +
+          '<div style="display:flex;gap:8px;margin-top:12px">' +
+          '<input id="emergencySpendInput-' + frameId + '" data-draft-key="emergencySpendInput" inputmode="numeric" type="text" value="' + esc(emergencyDraft) + '" class="field mono" style="flex:1" />' +
+          '<button type="button" data-action="log-emergency" class="btn btn-outline">Log</button>' +
+        '</div>' +
+        (fieldErrors.emergencySpendInput ? '<p role="alert" data-err="emergencySpendInput" class="error">' + esc(fieldErrors.emergencySpendInput) + '</p>' : '') +
+        noteField('emergencyNote', frameId) +
+      '</section>' +
+
+      (state.transactions[0] ? '<section class="section">' + undoButton() + '</section>' : '') +
     '</div>'
   );
 }
 
-function bucketCard(key, title, body){
-  var c = BUCKET[key];
-  return (
-    '<div class="rounded-2xl ' + c.card + ' ring-1 shadow-sm p-4">' +
-      '<p class="font-semibold ' + c.text + ' text-sm mb-1">' + title + '</p>' +
-      '<p class="text-slate-600 text-sm">' + body + '</p>' +
-    '</div>'
-  );
+function bucketRow(key, title, amount){
+  var dot = key === 'selfCare' ? 'self' : key;
+  return '<div class="bucket-row">' +
+    '<span class="bucket-name"><span class="bucket-dot dot-' + dot + '"></span>' + title + '</span>' +
+    '<span class="bucket-amount">' + peso(amount) + '</span>' +
+  '</div>';
 }
 
-function emergencyCard(frameId){
-  var c = BUCKET.emergency;
-  var draft = state.ui.drafts['emergencySpendInput'] !== undefined ? state.ui.drafts['emergencySpendInput'] : '';
-  return (
-    '<div class="rounded-2xl ' + c.card + ' ring-1 shadow-sm p-4">' +
-      '<p class="font-semibold ' + c.text + ' text-sm mb-1">Emergency / Extra</p>' +
-      '<p class="text-slate-600 text-sm mb-3">' + peso(state.buckets.emergency) + ' \u2014 School surprises &amp; transit.</p>' +
-      '<label for="emergencySpendInput-' + frameId + '" class="sr-only">Emergency spend amount</label>' +
-      noteField('emergencyNote', frameId) +
-        '<div class="flex gap-2">' +
-        '<input id="emergencySpendInput-' + frameId + '" data-draft-key="emergencySpendInput" inputmode="numeric" type="text" placeholder="Amount" value="' + esc(draft) + '" class="flex-1 min-h-[44px] rounded-xl border border-indigo-200 bg-white px-3 text-base focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none" />' +
-        '<button type="button" data-action="log-emergency" class="min-h-[44px] px-4 rounded-xl bg-indigo-600 text-white text-sm font-semibold focus-visible:ring-2 focus-visible:ring-indigo-800 focus-visible:outline-none">Use it</button>' +
-      '</div>' +
-      (fieldErrors.emergencySpendInput ? '<p role="alert" data-err="emergencySpendInput" class="text-xs text-red-600 mt-2">' + esc(fieldErrors.emergencySpendInput) + '</p>' : '') +
-    '</div>'
-  );
+function iconButton(action, id, name, label, off){
+  return '<button type="button" class="icon-btn' + (name === 'trash' ? ' danger' : '') + '" aria-label="' + label + '" data-action="' + action + '" data-id="' + esc(id) + '"' + (off ? ' disabled' : '') + '>' + icon(name, 16) + '</button>';
 }
-
+function editDelete(g){
+  return iconButton('edit-open', g.id, 'edit', 'Edit ' + esc(g.name)) + iconButton('delete-goal', g.id, 'trash', 'Delete ' + esc(g.name));
+}
+function purchaseButton(g){
+  return '<button type="button" data-action="purchase" data-id="' + esc(g.id) + '" class="btn btn-primary btn-block" style="margin-top:12px">Mark as purchased</button>';
+}
+function queueRow(g, i, all){
+  var pct = Math.min(100, g.saved / g.price * 100), weeks = weeksFor(g), done = isUnlocked(g);
+  return '<div class="queue-row" data-goal-row="' + esc(g.id) + '">' +
+    '<div class="queue-head"><div style="min-width:0"><p class="queue-name">' + esc(g.name) + '</p><p class="queue-meta">' + peso(g.saved) + ' of ' + peso(g.price) + (done ? ', ready' : weeks ? ', ' + weeks + ' wk if active' : '') + '</p></div>' +
+      '<div class="queue-actions">' + editDelete(g) + '</div></div>' +
+    '<div class="progress"><span style="width:' + pct.toFixed(1) + '%"></span></div>' +
+    '<div class="queue-foot">' + (done ? '<span></span>' : '<button type="button" class="link" data-action="set-active" data-id="' + esc(g.id) + '">Set as active</button>') +
+      '<div class="queue-actions">' + iconButton('reorder-up', g.id, 'up', 'Move up', i === 0) + iconButton('reorder-down', g.id, 'down', 'Move down', i === all.length - 1) + '</div></div>' +
+    (done ? purchaseButton(g) : '') +
+  '</div>';
+}
+function goalForm(frameId){
+  if (goalFormOpen === null) return '';
+  var editing = state.goals.find(function(g){ return g.id === goalFormOpen; });
+  var draft = function(key, saved){ var v = state.ui.drafts[key]; return v !== undefined ? v : (saved || ''); };
+  var field = function(key, label, attrs, saved, err){
+    return '<div style="margin-bottom:12px"><label for="' + key + '-' + frameId + '" class="field-label">' + label + '</label>' +
+      '<input id="' + key + '-' + frameId + '" data-draft-key="' + key + '" value="' + esc(draft(key, saved)) + '" class="field" ' + attrs + '>' +
+      (err ? '<p role="alert" data-err="' + key + '" class="error">' + esc(err) + '</p>' : '') + '</div>';
+  };
+  var pic = validImage(draft('goalImage', editing && editing.image));
+  return '<div class="form-box">' +
+    '<h2 class="eyebrow" style="margin-bottom:14px">' + (editing ? 'Edit goal' : 'New goal') + '</h2>' +
+    field('goalName', 'Name', 'type="text" maxlength="60"', editing && editing.name, formErrors.name) +
+    field('goalPrice', 'Price (\u20B1)', 'type="text" inputmode="numeric"', editing && editing.price, formErrors.price) +
+    field('goalDate', 'Target date (optional)', 'type="date"', editing && editing.targetDate) +
+    (pic ? '<img src="' + pic + '" alt="Selected photo" class="goal-photo"><button type="button" data-action="photo-remove" class="link">Remove photo</button>' : '') +
+    '<div style="margin-bottom:14px"><label for="goalPhoto-' + frameId + '" class="field-label">Photo (optional)</label>' +
+      '<input id="goalPhoto-' + frameId + '" data-goal-photo type="file" accept="image/*" style="width:100%;min-height:44px;font-size:13px;color:var(--ink-muted)"></div>' +
+    (formErrors.form ? '<p role="alert" class="error" style="margin-bottom:8px">' + esc(formErrors.form) + '</p>' : '') +
+    '<div style="display:flex;gap:8px">' +
+      '<button type="button" data-action="' + (editing ? 'save-edit' : 'save-add') + '" data-id="' + (editing ? esc(editing.id) : '') + '" class="btn btn-primary" style="flex:1">Save goal</button>' +
+      '<button type="button" data-action="cancel-form" class="btn btn-outline" style="flex:1">Cancel</button>' +
+    '</div></div>';
+}
+function wishlist(frameId){
+  var active = activeGoal(), full = state.goals.length >= 20;
+  var queued = state.goals.filter(function(g){ return g !== active; });
+  return '<div class="section-title-row" style="justify-content:flex-end"><button type="button" data-action="add-open"' + (full ? ' disabled style="opacity:.4"' : '') + ' class="link">+ New goal</button></div>' +
+    (full ? '<p class="hint hint-warn" style="margin-bottom:16px">Max 20 goals reached. Delete one to add another.</p>' : '') +
+    goalForm(frameId) +
+    (active
+      ? goalHero(active, isUnlocked(active) ? purchaseButton(active) : '', editDelete(active))
+      : goalFormOpen ? '' : '<p class="empty">Add a goal to start saving toward something.</p>') +
+    (queued.length ? '<section class="section" style="margin-top:20px;border-top:1px solid var(--border);padding-top:20px"><h2 class="eyebrow">Queue</h2>' + queued.map(queueRow).join('') + '</section>' : '');
+}
 function screenGoals(frameId){
-  var active = activeGoal();
-  var queued = state.goals.filter(function(g){ return g.id !== state.activeGoalId; });
-
-  function progressRow(g, isActive){
-    var pct = Math.min(100, (g.saved / g.price) * 100);
-    var remaining = Math.max(0, g.price - g.saved);
-    var weeklyShare = splitOf(state.weeklySavings)[0];
-    var weeks = remaining === 0 ? 0 : (weeklyShare === 0 ? null : Math.ceil(remaining / weeklyShare));
-    return (
-      '<div class="' + (isActive ? 'bg-emerald-50 ring-emerald-200' : 'bg-white ring-slate-200') + ' ring-1 rounded-2xl shadow-sm p-4" data-goal-row="' + esc(g.id) + '">' +
-        '<div class="flex flex-wrap items-start justify-between gap-2 mb-2">' +
-          '<div class="min-w-0">' +
-            (isActive ? '<span class="inline-block text-[11px] font-semibold text-emerald-700 bg-emerald-100 rounded-full px-2 py-0.5 mb-1">Active</span>' : '') +
-            '<p class="font-semibold text-slate-900 truncate">' + esc(g.name) + '</p>' +
-            '<p class="text-sm text-slate-500">' + peso(g.saved) + ' of ' + peso(g.price) + '</p>' +
-          '</div>' +
-          '<div class="flex gap-1 shrink-0">' +
-            (!isActive ? '<button type="button" aria-label="Move up" data-action="reorder-up" data-id="' + esc(g.id) + '" class="w-11 h-11 rounded-lg ring-1 ring-slate-300 text-slate-600 flex items-center justify-center focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none">' + icon('up', 16) + '</button>' : '') +
-            (!isActive ? '<button type="button" aria-label="Move down" data-action="reorder-down" data-id="' + esc(g.id) + '" class="w-11 h-11 rounded-lg ring-1 ring-slate-300 text-slate-600 flex items-center justify-center focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none">' + icon('down', 16) + '</button>' : '') +
-            '<button type="button" aria-label="Edit goal" data-action="edit-open" data-id="' + esc(g.id) + '" class="w-11 h-11 rounded-lg ring-1 ring-slate-300 text-slate-600 flex items-center justify-center focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none">' + icon('edit', 16) + '</button>' +
-            '<button type="button" aria-label="Delete goal" data-action="delete-goal" data-id="' + esc(g.id) + '" class="w-11 h-11 rounded-lg ring-1 ring-red-200 text-red-600 flex items-center justify-center focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:outline-none">' + icon('trash', 16) + '</button>' +
-          '</div>' +
-        '</div>' +
-        goalPhoto(g) +
-        '<div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '" aria-label="' + esc(g.name) + '" class="h-3 w-full rounded-full bg-slate-100 mb-2"><div class="h-3 rounded-full bg-emerald-500" style="width:' + pct.toFixed(1) + '%"></div></div>' +
-        targetHint(g) +
-        (isUnlocked(g) ? '<button type="button" data-action="purchase" data-id="' + esc(g.id) + '" class="' + (isActive ? '' : 'mb-2 ') + 'w-full rounded-xl bg-emerald-600 text-white font-semibold">Mark as Purchased</button>' : '') +
-        '<div class="flex items-center justify-between">' +
-          '<p class="text-xs text-slate-500">' + Math.round(pct) + '% \u00B7 ' + (weeks === null ? '\u2014 weeks' : (weeks === 0 ? 'ready now' : '~' + weeks + ' wk')) + '</p>' +
-          (!isActive ? '<button type="button" data-action="set-active" data-id="' + esc(g.id) + '" class="min-h-[44px] px-3 rounded-lg bg-emerald-600 text-white text-xs font-semibold focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:outline-none">Set Active</button>' : '') +
-        '</div>' +
-      '</div>'
-    );
-  }
-
-  var formHtml = '';
-  if (goalFormOpen !== null){
-    var isEdit = goalFormOpen !== 'add';
-    var editing = isEdit ? state.goals.find(function(g){ return g.id === goalFormOpen; }) : null;
-    var nameDraft = state.ui.drafts['goalName'] !== undefined ? state.ui.drafts['goalName'] : (editing ? editing.name : '');
-    var priceDraft = state.ui.drafts['goalPrice'] !== undefined ? state.ui.drafts['goalPrice'] : (editing ? String(editing.price) : '');
-    formHtml =
-      '<div class="rounded-2xl bg-white ring-1 ring-slate-300 shadow-sm p-4 space-y-3">' +
-        '<p class="font-semibold text-slate-900 text-sm">' + (isEdit ? 'Edit Goal' : 'Add Goal') + '</p>' +
-        '<div>' +
-          '<label for="goalName-' + frameId + '" class="block text-xs text-slate-500 mb-1">Name</label>' +
-          '<input id="goalName-' + frameId + '" data-draft-key="goalName" type="text" maxlength="60" value="' + esc(nameDraft) + '" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 text-base focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none" />' +
-          (formErrors.name ? '<p role="alert" data-err="goalName" class="text-xs text-red-600 mt-1">' + esc(formErrors.name) + '</p>' : '') +
-        '</div>' +
-        '<div>' +
-          '<label for="goalPrice-' + frameId + '" class="block text-xs text-slate-500 mb-1">Price (\u20B1)</label>' +
-          '<input id="goalPrice-' + frameId + '" data-draft-key="goalPrice" inputmode="numeric" type="text" value="' + esc(priceDraft) + '" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 text-base focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none" />' +
-          (formErrors.price ? '<p role="alert" data-err="goalPrice" class="text-xs text-red-600 mt-1">' + esc(formErrors.price) + '</p>' : '') +
-        '</div>' +
-        (function(){
-          var pic = validImage(state.ui.drafts.goalImage !== undefined ? state.ui.drafts.goalImage : editing && editing.image);
-          return '<div><label for="goalPhoto-' + frameId + '" class="block text-xs text-slate-500 mb-1">Photo (optional)</label>' +
-            (pic ? '<img src="' + pic + '" alt="Selected photo" class="w-full rounded-xl mb-2" style="height:140px;object-fit:cover"><button type="button" data-action="photo-remove" class="w-full rounded-xl ring-1 ring-red-200 text-red-600 text-sm mb-2">Remove photo</button>' : '') +
-            '<input id="goalPhoto-' + frameId + '" data-goal-photo type="file" accept="image/*" class="w-full text-sm text-slate-600" /></div>';
-        })() +
-        '<div><label for="goalDate-' + frameId + '" class="block text-xs text-slate-500 mb-1">Target date (optional)</label>' +
-          '<input id="goalDate-' + frameId + '" data-draft-key="goalDate" type="date" value="' + esc(state.ui.drafts.goalDate !== undefined ? state.ui.drafts.goalDate : (editing && editing.targetDate || '')) + '" class="w-full rounded-xl border border-slate-300 bg-white px-3 text-base" /></div>' +
-        (formErrors.form ? '<p role="alert" data-err="form" class="text-xs text-red-600">' + esc(formErrors.form) + '</p>' : '') +
-        '<div class="flex gap-2">' +
-          '<button type="button" data-action="' + (isEdit ? 'save-edit' : 'save-add') + '" data-id="' + (isEdit ? esc(goalFormOpen) : '') + '" class="flex-1 min-h-[44px] rounded-xl bg-emerald-600 text-white font-semibold focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:outline-none">Save</button>' +
-          '<button type="button" data-action="cancel-form" class="flex-1 min-h-[44px] rounded-xl ring-1 ring-slate-300 text-slate-700 font-semibold focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:outline-none">Cancel</button>' +
-        '</div>' +
-      '</div>';
-  }
-
-  var addDisabled = state.goals.length >= 20;
-
-  return (
-    '<div class="p-4 space-y-4">' +
-      '<div class="flex items-center justify-between">' +
-        '<h1 class="text-xl font-semibold text-slate-900">My Wishlist</h1>' +
-        '<button type="button" data-action="add-open" ' + (addDisabled ? 'aria-disabled="true" disabled' : '') + ' class="min-h-[44px] px-3 rounded-xl ' + (addDisabled ? 'bg-slate-200 text-slate-400 cursor-not-allowed opacity-50' : 'bg-emerald-600 text-white') + ' text-sm font-semibold focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:outline-none">+ Add Goal</button>' +
-      '</div>' +
-      (addDisabled ? '<p class="text-xs text-slate-500">Max 20 goals reached. Delete one to add another.</p>' : '') +
-      formHtml +
-      (active ? progressRow(active, true) : '<div class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm p-4 text-sm text-slate-500">Add your next self-care goal.</div>') +
-      '<div class="space-y-3">' +
-        (queued.length
-          ? queued.map(function(g){ return progressRow(g, false); }).join('')
-          : (active ? '' : '<p class="text-sm text-slate-400 text-center py-4">Nothing on the wishlist yet. What would make you feel good?</p>')) +
-      '</div>' +
-    '</div>'
-  );
+  var funds = goalsTab === 'funds', n = state.goals.length;
+  return '<div><header class="screen-header"><div><h1 class="screen-title">Goals</h1><p class="subtitle">' +
+      (funds ? 'Money set aside for bills' : n ? n + (n === 1 ? ' goal' : ' goals') + ' in your wishlist' : 'Nothing here yet') + '</p></div>' +
+    '</header>' +
+    '<div class="segmented" style="margin-bottom:20px">' + [['wishlist','Wishlist'], ['funds','Sinking funds']].map(function(t){
+      return '<button type="button" class="seg" data-action="goals-tab" data-value="' + t[0] + '" aria-pressed="' + (goalsTab === t[0]) + '">' + t[1] + '</button>';
+    }).join('') + '</div>' +
+    (funds ? fundsSection() : wishlist(frameId)) + '</div>';
 }
 
+function buyCraving(id){
+  var q = state.cravings.find(function(c){ return c.id === id; });
+  if (!q || q.amount > state.buckets.food) return;
+  commit(function(){
+    state.buckets.food -= q.amount;
+    state.transactions.unshift({ id: uid('t'), type: 'foodSpend', label: q.label, amount: -q.amount, bucket: 'food', ts: Date.now() });
+  });
+  showToast(q.label + ' bought: ' + peso(q.amount) + ' from Food.');
+  var btn = document.querySelector('[data-action="craving-buy"][data-id="' + q.id + '"]');
+  if (!btn) return;
+  btn.classList.add('bought');
+  var tag = document.createElement('span');
+  tag.className = 'bought-tag';
+  tag.textContent = '\u2212' + peso(q.amount);
+  btn.appendChild(tag);
+  setTimeout(function(){ tag.remove(); btn.classList.remove('bought'); }, 900);
+}
+
+var showSpend = false;
 function screenCravings(frameId){
   var swapDraft = state.ui.drafts['swapInput'] !== undefined ? state.ui.drafts['swapInput'] : '';
   var spendDraft = state.ui.drafts['foodSpendInput'] !== undefined ? state.ui.drafts['foodSpendInput'] : '';
   var food = state.buckets.food;
-
   var cravingAddDisabled = state.cravings.length >= 12;
 
   var cravingFormHtml = '';
@@ -965,119 +1647,138 @@ function screenCravings(frameId){
     var labelDraft = state.ui.drafts['cravingLabel'] !== undefined ? state.ui.drafts['cravingLabel'] : (editingSwap ? editingSwap.label : '');
     var amountDraft = state.ui.drafts['cravingAmount'] !== undefined ? state.ui.drafts['cravingAmount'] : (editingSwap ? String(editingSwap.amount) : '');
     cravingFormHtml =
-      '<div class="rounded-2xl bg-white ring-1 ring-slate-300 shadow-sm p-4 space-y-3">' +
-        '<p class="font-semibold text-slate-900 text-sm">' + (isEditSwap ? 'Edit Swap' : 'Add Swap') + '</p>' +
-        '<div>' +
-          '<label for="cravingLabel-' + frameId + '" class="block text-xs text-slate-500 mb-1">Name</label>' +
-          '<input id="cravingLabel-' + frameId + '" data-draft-key="cravingLabel" type="text" maxlength="40" value="' + esc(labelDraft) + '" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 text-base focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none" />' +
-          (cravingFormErrors.label ? '<p role="alert" data-err="cravingLabel" class="text-xs text-red-600 mt-1">' + esc(cravingFormErrors.label) + '</p>' : '') +
+      '<div style="background:var(--paper);border-radius:var(--radius);padding:16px;margin-bottom:14px">' +
+        '<p class="eyebrow" style="margin-bottom:12px">' + (isEditSwap ? 'Edit swap' : 'New swap') + '</p>' +
+        '<div style="margin-bottom:12px">' +
+          '<label for="cravingLabel-' + frameId + '" class="field-label">Name</label>' +
+          '<input id="cravingLabel-' + frameId + '" data-draft-key="cravingLabel" type="text" maxlength="40" value="' + esc(labelDraft) + '" class="field" />' +
+          (cravingFormErrors.label ? '<p role="alert" data-err="cravingLabel" class="error">' + esc(cravingFormErrors.label) + '</p>' : '') +
         '</div>' +
-        '<div>' +
-          '<label for="cravingAmount-' + frameId + '" class="block text-xs text-slate-500 mb-1">Amount (\u20B1)</label>' +
-          '<input id="cravingAmount-' + frameId + '" data-draft-key="cravingAmount" inputmode="numeric" type="text" value="' + esc(amountDraft) + '" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 text-base focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none" />' +
-          (cravingFormErrors.amount ? '<p role="alert" data-err="cravingAmount" class="text-xs text-red-600 mt-1">' + esc(cravingFormErrors.amount) + '</p>' : '') +
+        '<div style="margin-bottom:12px">' +
+          '<label for="cravingAmount-' + frameId + '" class="field-label">Amount (\u20B1)</label>' +
+          '<input id="cravingAmount-' + frameId + '" data-draft-key="cravingAmount" inputmode="numeric" type="text" value="' + esc(amountDraft) + '" class="field mono" />' +
+          (cravingFormErrors.amount ? '<p role="alert" data-err="cravingAmount" class="error">' + esc(cravingFormErrors.amount) + '</p>' : '') +
         '</div>' +
-        (cravingFormErrors.form ? '<p role="alert" data-err="form" class="text-xs text-red-600">' + esc(cravingFormErrors.form) + '</p>' : '') +
-        '<div class="flex gap-2">' +
-          '<button type="button" data-action="' + (isEditSwap ? 'craving-save-edit' : 'craving-save-add') + '" data-id="' + (isEditSwap ? esc(cravingFormOpen) : '') + '" class="flex-1 min-h-[44px] rounded-xl bg-emerald-600 text-white font-semibold focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:outline-none">Save</button>' +
-          '<button type="button" data-action="craving-cancel-form" class="flex-1 min-h-[44px] rounded-xl ring-1 ring-slate-300 text-slate-700 font-semibold focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:outline-none">Cancel</button>' +
+        (cravingFormErrors.form ? '<p role="alert" data-err="form" class="error" style="margin-bottom:8px">' + esc(cravingFormErrors.form) + '</p>' : '') +
+        '<div style="display:flex;gap:8px">' +
+          '<button type="button" data-action="' + (isEditSwap ? 'craving-save-edit' : 'craving-save-add') + '" data-id="' + (isEditSwap ? esc(cravingFormOpen) : '') + '" class="btn btn-primary" style="flex:1">Save</button>' +
+          '<button type="button" data-action="craving-cancel-form" class="btn btn-outline" style="flex:1">Cancel</button>' +
         '</div>' +
       '</div>';
   }
 
   return (
-    '<div class="p-4 space-y-4">' +
-      '<div>' +
-        '<h1 class="text-xl font-semibold text-slate-900">Craving Swap</h1>' +
-        '<p class="text-sm text-slate-500">Skip it now, wear it later.</p>' +
-      '</div>' +
-      '<div class="inline-block rounded-full ' + BUCKET.food.chip + ' px-3 py-1.5 text-sm font-medium">Guilt-Free Food: ' + peso(food) + '</div>' +
-      '<div class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm p-4">' +
-        '<div class="flex items-center justify-between mb-3">' +
-          '<p class="font-semibold text-slate-900 text-sm">Quick swap</p>' +
-          '<button type="button" data-action="craving-add-open" ' + (cravingAddDisabled ? 'aria-disabled="true" disabled' : '') + ' class="min-h-[44px] px-3 rounded-lg text-xs font-semibold focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none ' + (cravingAddDisabled ? 'bg-slate-200 text-slate-400 cursor-not-allowed opacity-50' : 'bg-emerald-600 text-white') + '">+ Add swap</button>' +
+    '<div>' +
+      '<header class="screen-header">' +
+        '<div>' +
+          '<h1 class="screen-title">Craving swap</h1>' +
+          '<p class="subtitle">Skip it now. Save it for later.</p>' +
         '</div>' +
-        (cravingAddDisabled ? '<p class="text-xs text-slate-500 mb-3">Max 12 swaps reached. Delete one to add another.</p>' : '') +
+        '<span class="chip chip-accent">Food \u00B7 ' + peso(food) + '</span>' +
+      '</header>' +
+
+      '<section class="section" style="padding-top:0">' +
+        '<div class="section-title-row">' +
+          '<p class="eyebrow">My cravings</p>' +
+          '<button type="button" data-action="craving-add-open" ' + (cravingAddDisabled ? 'disabled' : '') + ' class="link">+ Add</button>' +
+        '</div>' +
+        (cravingAddDisabled ? '<p class="hint" style="margin-bottom:10px">Max 12 swaps. Delete one to add another.</p>' : '') +
         cravingFormHtml +
-        '<div class="grid grid-cols-1 gap-2 mt-' + (cravingFormHtml ? '3' : '0') + '">' +
-          (state.cravings.length ? '' : '<p class="text-sm text-slate-500">No swaps yet. Tap Add swap to make one.</p>') +
-          state.cravings.map(function(q){
-            var disabled = q.amount > food;
-            return '<div class="flex items-center gap-2">' +
-              '<button type="button" data-action="quick-swap" data-id="' + esc(q.id) + '" ' + (disabled ? 'aria-disabled="true" disabled' : '') +
-                ' class="flex-1 min-h-[44px] rounded-xl ring-1 ring-slate-300 px-3 flex items-center justify-between text-sm font-medium ' + (disabled ? 'opacity-50 cursor-not-allowed text-slate-400' : 'text-slate-700') + ' focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none">' +
-                '<span class="flex items-center gap-2 min-w-0 truncate">' + icon(q.icon, 18) + ' +' + peso(q.amount) + ' ' + esc(q.label) + '</span><span>Skip it</span></button>' +
-              '<button type="button" aria-label="Edit swap" data-action="craving-edit-open" data-id="' + esc(q.id) + '" class="w-11 h-11 shrink-0 rounded-lg ring-1 ring-slate-300 text-slate-600 flex items-center justify-center focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none">' + icon('edit', 16) + '</button>' +
-              '<button type="button" aria-label="Delete swap" data-action="craving-delete" data-id="' + esc(q.id) + '" class="w-11 h-11 shrink-0 rounded-lg ring-1 ring-red-200 text-red-600 flex items-center justify-center focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:outline-none">' + icon('trash', 16) + '</button>' +
-            '</div>';
-          }).join('') +
+        '<p class="hint" style="margin-bottom:10px">Tap a craving to buy it from your Food budget.</p>' +
+        (state.cravings.length
+          ? state.cravings.map(function(q){
+              var disabled = q.amount > food;
+              return '<div class="swap-row">' +
+                '<button type="button" data-action="craving-buy" data-id="' + esc(q.id) + '" ' + (disabled ? 'disabled' : '') + ' class="swap-btn">' +
+                  '<span class="swap-left">' + icon(q.icon, 16) + '<span class="swap-label">' + esc(q.label) + '</span></span>' +
+                  '<span class="swap-amount">\u2212' + peso(q.amount) + '</span>' +
+                '</button>' +
+                '<button type="button" aria-label="Edit swap" data-action="craving-edit-open" data-id="' + esc(q.id) + '" class="icon-btn">' + icon('edit', 14) + '</button>' +
+                '<button type="button" aria-label="Delete swap" data-action="craving-delete" data-id="' + esc(q.id) + '" class="icon-btn danger">' + icon('trash', 14) + '</button>' +
+              '</div>';
+            }).join('')
+          : '<p class="empty">No swaps yet. Add one above.</p>') +
+      '</section>' +
+
+      '<section class="section">' +
+        '<p class="eyebrow" style="margin-bottom:12px">Custom swap</p>' +
+        '<label for="swapInput-' + frameId + '" class="field-label" style="margin-top:12px">Custom swap amount</label>' +
+        '<div style="display:flex;gap:8px">' +
+          '<input id="swapInput-' + frameId + '" data-draft-key="swapInput" inputmode="numeric" type="text" value="' + esc(swapDraft) + '" class="field mono" style="flex:1" />' +
+          '<button type="button" data-action="custom-swap" class="btn btn-primary">Skip</button>' +
         '</div>' +
-      '</div>' +
-      '<div class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm p-4">' +
-        '<p class="font-semibold text-slate-900 text-sm mb-2">Custom swap</p>' +
-        '<label for="swapInput-' + frameId + '" class="sr-only">Custom swap amount</label>' +
+        (fieldErrors.swapInput ? '<p role="alert" data-err="swapInput" class="error">' + esc(fieldErrors.swapInput) + '</p>' : '') +
         noteField('swapNote', frameId) +
-        '<input id="swapInput-' + frameId + '" data-draft-key="swapInput" inputmode="numeric" type="text" placeholder="Amount" value="' + esc(swapDraft) + '" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 text-base mb-2 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none" />' +
-        (fieldErrors.swapInput ? '<p role="alert" data-err="swapInput" class="text-xs text-red-600 mb-2">' + esc(fieldErrors.swapInput) + '</p>' : '') +
-        '<button type="button" data-action="custom-swap" class="w-full min-h-[44px] rounded-xl bg-emerald-600 text-white font-semibold focus-visible:ring-2 focus-visible:ring-emerald-800 focus-visible:outline-none">Skip it, save it</button>' +
-      '</div>' +
-      '<div class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm p-4">' +
-        '<p class="font-semibold text-slate-900 text-sm mb-2">Log Food Spend</p>' +
-        '<label for="foodSpendInput-' + frameId + '" class="sr-only">Food spend amount</label>' +
-        noteField('foodNote', frameId) +
-        '<input id="foodSpendInput-' + frameId + '" data-draft-key="foodSpendInput" inputmode="numeric" type="text" placeholder="Amount" value="' + esc(spendDraft) + '" class="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 text-base mb-2 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none" />' +
-        (fieldErrors.foodSpendInput ? '<p role="alert" data-err="foodSpendInput" class="text-xs text-red-600 mb-2">' + esc(fieldErrors.foodSpendInput) + '</p>' : '') +
-        '<button type="button" data-action="log-foodspend" class="w-full min-h-[44px] rounded-xl ring-1 ring-amber-300 text-amber-700 font-semibold focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-none">Log Food Spend</button>' +
-      '</div>' +
-      undoButton() +
+      '</section>' +
+
+      '<section class="section">' +
+        '<button type="button" data-action="spend-toggle" aria-expanded="' + showSpend + '" class="link" style="min-height:44px">' + (showSpend ? '\u2212' : '+') + ' Other food spend</button>' +
+        (!showSpend ? '' :
+                '<label for="foodSpendInput-' + frameId + '" class="field-label" style="margin-top:12px">Food spend amount</label>' +
+        '<div style="display:flex;gap:8px">' +
+          '<input id="foodSpendInput-' + frameId + '" data-draft-key="foodSpendInput" inputmode="numeric" type="text" value="' + esc(spendDraft) + '" class="field mono" style="flex:1" />' +
+          '<button type="button" data-action="log-foodspend" class="btn btn-outline">Log</button>' +
+        '</div>' +
+        (fieldErrors.foodSpendInput ? '<p role="alert" data-err="foodSpendInput" class="error">' + esc(fieldErrors.foodSpendInput) + '</p>' : '') +
+        noteField('foodNote', frameId)) +
+      '</section>' +
+
+      (state.transactions[0] ? '<section class="section">' + undoButton() + '</section>' : '') +
     '</div>'
   );
 }
 
-var historyMonth = null; // null = latest month, 'all', or 'YYYY-M'
+var historyMonth = null;
 
 function monthKey(ts){ var d = new Date(ts); return d.getFullYear() + '-' + (d.getMonth() + 1); }
 function fullDate(ts){ return new Date(ts).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }); }
 
-var weeksOpen = false, calendarDay = new Date().toDateString();
-setInterval(function(){
-  if (new Date().toDateString() !== calendarDay){ calendarDay = new Date().toDateString(); render(); }
-}, 30000);
+var calendarOpen = false, calMonth = 0;
 
 function calendarButton(){
-  var now = new Date();
-  return '<button type="button" data-action="weeks-open" aria-label="Weekly balance, today is ' + fullDate(now.getTime()) + '" class="shrink-0 w-12 rounded-xl overflow-hidden ring-1 ring-slate-300 bg-white text-center">' +
-    '<span class="block bg-emerald-600 text-white text-[10px] font-semibold uppercase">' + now.toLocaleDateString('en-PH', { month: 'short' }) + '</span>' +
-    '<span class="block text-lg font-bold text-slate-900">' + now.getDate() + '</span></button>';
+  return '<button type="button" data-action="calendar-open" aria-label="Open calendar" title="Calendar" class="icon-btn" style="width:44px;height:44px;border-color:var(--border-strong);color:var(--accent)">' + icon('calendar', 22) + '</button>';
 }
 function weekStart(ts){
   var d = new Date(ts); d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() - (d.getDay() + 6) % 7); // Monday
+  d.setDate(d.getDate() - (d.getDay() + 6) % 7);
   return d.getTime();
 }
-function weeksPanel(){
-  var weeks = {};
-  weeks[weekStart(Date.now())] = { added: 0, used: 0 };
+function calendarPanel(){
+  var today = new Date(), first = new Date(today.getFullYear(), today.getMonth() + calMonth, 1);
+  var y = first.getFullYear(), m = first.getMonth(), count = new Date(y, m + 1, 0).getDate();
+  var days = {}, saved = 0, spent = 0;
   state.transactions.forEach(function(t){
-    var k = weekStart(t.ts), w = weeks[k] || (weeks[k] = { added: 0, used: 0 });
-    if (t.type === 'savings') w.added += Math.abs(t.amount);
-    else if (t.type !== 'cravingSwap') w.used += Math.abs(t.amount);
+    var d = new Date(t.ts);
+    if (d.getFullYear() !== y || d.getMonth() !== m || t.type === 'cravingSwap') return;
+    var day = days[d.getDate()] || (days[d.getDate()] = { saved: 0, spent: 0 });
+    var x = Math.abs(t.amount);
+    if (t.type === 'savings' || t.type === 'fundIn'){ day.saved += x; saved += x; } else { day.spent += x; spent += x; }
   });
-  var balance = state.buckets.selfCare + state.buckets.food + state.buckets.emergency;
-  var rows = Object.keys(weeks).map(Number).sort(function(a, b){ return b - a; }).map(function(k){
-    var w = weeks[k], end = new Date(k); end.setDate(end.getDate() + 6);
-    var row = '<li class="rounded-xl ring-1 ring-slate-200 p-3">' +
-      '<span class="block text-xs text-slate-500">' + fullDate(k) + ' \u2013 ' + fullDate(end.getTime()) + '</span>' +
-      '<span class="block font-semibold text-slate-900">Unused balance: ' + peso(balance) + '</span>' +
-      '<span class="block text-xs text-slate-500">Saved ' + peso(w.added) + ' \u00B7 Used ' + peso(w.used) + '</span></li>';
-    balance -= w.added - w.used;
-    return row;
-  }).join('');
-  return '<div data-modal data-action="weeks-backdrop" class="fixed inset-0 z-30 flex items-center justify-center p-4" style="background:rgba(0,0,0,.5)">' +
-    '<div role="dialog" aria-modal="true" aria-label="Weekly balance" class="w-full max-w-sm rounded-2xl bg-white p-5 space-y-3">' +
-      '<h2 class="text-lg font-semibold text-slate-900">Weekly balance</h2>' +
-      '<ul class="space-y-2 overflow-y-auto" style="max-height:60vh">' + rows + '</ul>' +
-      '<button type="button" data-action="weeks-close" class="w-full rounded-xl bg-emerald-600 text-white font-semibold">Close</button>' +
+  var small = function(color, text){ return '<span style="display:block;font-size:10px;line-height:1.3;color:var(' + color + ')">' + text + '</span>'; };
+  var cells = ['Su','Mo','Tu','We','Th','Fr','Sa'].map(function(n){ return '<div style="font-size:11px;color:var(--ink-faint)">' + n + '</div>'; }).join('');
+  for (var i = 0; i < first.getDay(); i++) cells += '<div></div>';
+  var rows = '';
+  for (var n = 1; n <= count; n++){
+    var v = days[n], isToday = calMonth === 0 && n === today.getDate();
+    var short = new Date(y, m, n).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
+    var label = short + (v ? ', saved ' + v.saved + ', spent ' + v.spent : '') + (isToday ? ', today' : '');
+    cells += '<div role="img" aria-label="' + label + '" style="min-height:44px;padding:2px 0;border-radius:6px;border:1px solid ' + (isToday ? 'var(--accent)' : 'var(--border)') + '"><span style="font-size:12px">' + n + '</span>' +
+      (v && v.saved ? small('--positive', '+' + v.saved) : '') + (v && v.spent ? small('--warn', '\u2212' + v.spent) : '') + '</div>';
+    if (v) rows = '<li style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>' +
+      fullDate(new Date(y, m, n).getTime()) + '</span><span>Saved ' + peso(v.saved) + ' \u00B7 Spent ' + peso(v.spent) + '</span></li>' + rows;
+  }
+  var arrow = function(action, label, mark, off){ return '<button type="button" data-action="' + action + '" aria-label="' + label + '" class="icon-btn" style="width:44px;height:44px' + (off ? ';opacity:.35' : '') + '"' + (off ? ' disabled' : '') + '>' + mark + '</button>'; };
+  return '<div data-modal data-action="calendar-backdrop" class="modal-backdrop">' +
+    '<div role="dialog" aria-modal="true" aria-label="Calendar" class="modal">' +
+      '<div class="modal-header" style="display:flex;align-items:center;justify-content:space-between">' + arrow('cal-prev', 'Previous month', '\u2039') +
+        '<h2 class="modal-title">' + first.toLocaleDateString('en-PH', { month: 'long', year: 'numeric' }) + '</h2>' + arrow('cal-next', 'Next month', '\u203A', calMonth >= 0) + '</div>' +
+      '<div class="modal-body" data-scroll="calendar" style="overflow-y:auto">' +
+        (calMonth !== 0 ? '<button type="button" data-action="cal-today" class="btn btn-outline btn-block" style="margin-bottom:8px">Back to today</button>' : '') +
+        '<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center">' + cells + '</div>' +
+        '<p style="font-weight:600;margin:12px 0 4px">Saved ' + peso(saved) + ' \u00B7 Spent ' + peso(spent) + '</p>' +
+        (rows ? '<ul style="margin:0;padding:0;list-style:none">' + rows + '</ul>' : '<p class="empty">No savings or spending this month.</p>') +
+      '</div>' +
+      '<div class="modal-footer"><button type="button" data-action="calendar-close" class="btn btn-primary btn-block">Close</button></div>' +
     '</div></div>';
 }
 
@@ -1089,63 +1790,77 @@ function screenHistory(frameId){
   });
   var selected = historyMonth === 'all' || names[historyMonth] ? historyMonth : (months[0] || 'all');
   var history = state.transactions.filter(function(t){ return selected === 'all' || monthKey(t.ts) === selected; });
-  var picker = '<select id="month-' + frameId + '" data-month aria-label="Filter by month" class="w-full min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-base focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none">' +
+  var picker = '<select id="month-' + frameId + '" data-month aria-label="Filter by month" class="field" style="flex:1">' +
     months.concat('all').map(function(k){
       return '<option value="' + k + '"' + (k === selected ? ' selected' : '') + '>' + (k === 'all' ? 'All months' : names[k]) + '</option>';
     }).join('') + '</select>';
+
   return (
-    '<div class="p-4 space-y-4">' +
-      '<div class="flex items-center justify-between gap-3"><div>' +
-        '<h1 class="text-xl font-semibold text-slate-900">Savings History</h1>' +
-        '<p class="text-sm text-slate-500">Every peso, tracked.</p>' +
-      '</div>' + calendarButton() + '</div>' +
-      picker +
-      undoButton() +
-      '<div class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm p-4">' +
-        '<div class="space-y-3">' +
-          (history.length ? history.map(function(tx){
-            var positive = tx.amount >= 0;
-            var bucketTag = BUCKET[tx.bucket] ? BUCKET[tx.bucket].chip : 'bg-slate-100 text-slate-600';
-            var bucketLabel = tx.bucket === 'selfCare' ? 'Self-Care' : tx.bucket === 'food' ? 'Food' : tx.bucket === 'emergency' ? 'Emergency' : 'Savings';
-            return (
-              '<div class="flex items-center gap-2 text-sm">' +
-                '<span class="shrink-0 text-slate-500">' + icon(TX_ICON[tx.type] || 'dot', 16) + '</span>' +
-                '<span class="flex-1 min-w-0"><span class="block truncate text-slate-700">' + esc(tx.label) + '</span><span class="block text-[11px] text-slate-400">' + fullDate(tx.ts) + (tx.note ? ' \u00B7 ' + esc(tx.note) : '') + '</span></span>' +
-              '<button type="button" data-action="tx-delete" data-id="' + esc(tx.id) + '" aria-label="Delete ' + esc(tx.label) + '" class="w-11 h-11 shrink-0 order-last rounded-lg text-red-600 flex items-center justify-center">' + icon('trash', 16) + '</button>' +
-                '<span class="' + (positive ? 'text-emerald-600' : 'text-red-500') + ' font-medium">' + (positive ? '+' : '\u2212') + peso(Math.abs(tx.amount)) + '</span>' +
-                '<span class="text-[11px] rounded-full px-2 py-0.5 ' + bucketTag + '">' + bucketLabel + '</span>' +
-              '</div>'
-            );
-          }).join('') : '<p class="text-sm text-slate-400">No activity yet.</p>') +
+    '<div>' +
+      '<header class="screen-header">' +
+        '<div>' +
+          '<h1 class="screen-title">History</h1>' +
+          '<p class="subtitle">Every entry, in order.</p>' +
         '</div>' +
-      '</div>' +
+        calendarButton() +
+      '</header>' +
+
+      '<div style="display:flex;gap:8px;margin-bottom:8px">' + picker + '</div>' +
+      (state.transactions[0] ? undoButton() : '') +
+
+      '<section class="section">' +
+        (history.length ? history.map(function(tx){
+          var positive = tx.amount >= 0;
+          var bucketLabel = tx.bucket === 'selfCare' ? 'Self-care' : tx.bucket === 'food' ? 'Food' : tx.bucket === 'emergency' ? 'Emergency' : tx.bucket === 'fund' ? 'Sinking fund' : 'Savings';
+          return (
+            '<div class="tx">' +
+              '<span class="tx-icon">' + icon(TX_ICON[tx.type] || 'dot', 15) + '</span>' +
+              '<div class="tx-body">' +
+                '<p class="tx-title">' + esc(tx.label) + '</p>' +
+                '<p class="tx-meta">' + fullDate(tx.ts) + ' \u00B7 ' + bucketLabel + (tx.note ? ' \u00B7 ' + esc(tx.note) : '') + '</p>' +
+              '</div>' +
+              '<span class="tx-amount ' + (positive ? 'pos' : 'neg') + '">' + (positive ? '+' : '\u2212') + peso(Math.abs(tx.amount)) + '</span>' +
+              '<button type="button" data-action="tx-delete" data-id="' + esc(tx.id) + '" aria-label="Delete ' + esc(tx.label) + '" class="tx-del">' + icon('x', 13) + '</button>' +
+            '</div>'
+          );
+        }).join('') : '<p class="empty">No activity yet.</p>') +
+      '</section>' +
     '</div>'
   );
 }
+
+var TX_ICON = {
+  savings: 'wallet',
+  fundIn: 'calendar',
+  fundOut: 'calendar',
+  foodSpend: 'coffee',
+  cravingSwap: 'cup',
+  purchase: 'bag',
+  emergencySpend: 'bolt'
+};
 
 /* ============================= 10. FRAME / SHELL ============================= */
 
 var SCREENS = [
   { key: 'home', label: 'Home', icon: 'home', render: screenHome },
   { key: 'goals', label: 'Goals', icon: 'star', render: screenGoals },
-  { key: 'cravings', label: 'Cravings', icon: 'cup', render: screenCravings },
+  { key: 'cravings', label: 'Swaps', icon: 'cup', render: screenCravings },
   { key: 'history', label: 'History', icon: 'clock', render: screenHistory }
 ];
 
 function bottomNav(activeKey){
   return (
-    '<nav class="shrink-0 sticky bottom-0 z-10 border-t border-slate-200 bg-white flex" aria-label="Primary">' +
+    '<nav class="nav" aria-label="Primary">' +
       SCREENS.map(function(s){
         var isActive = s.key === activeKey;
-        var attrs = 'data-action="nav" data-screen="' + s.key + '"';
         return (
-          '<button type="button" ' + attrs + ' ' + (isActive ? 'aria-current="page" ' : '') + 'aria-label="' + s.label + '" title="' + s.label + '" class="flex-1 min-h-[44px] flex flex-col items-center justify-center gap-0.5 py-1.5 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none ' +
-          (isActive ? 'text-emerald-600 font-semibold' : 'text-slate-400') + '">' +
-            '<span class="leading-none">' + icon(s.icon, 22) + '</span>' +
+          '<button type="button" data-action="nav" data-screen="' + s.key + '" ' + (isActive ? 'aria-current="page" ' : '') + 'aria-label="' + s.label + '">' +
+            icon(s.icon, 20) +
+            '<span>' + s.label + '</span>' +
           '</button>'
         );
       }).join('') +
-      '<button type="button" data-action="settings-open" aria-label="Settings" title="Settings" class="flex-1 min-h-[44px] flex items-center justify-center py-1.5 text-slate-400 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none">' + icon('gear', 22) + '</button>' +
+      '<button type="button" data-action="settings-open" aria-label="Settings">' + icon('gear', 20) + '<span>Settings</span></button>' +
     '</nav>'
   );
 }
@@ -1154,75 +1869,88 @@ var settingsOpen = false;
 var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
 function applyTheme(){
-  var root = document.documentElement;
-  if (root.style) root.style.setProperty('--h', state.hue);
-  if (root.setAttribute){ if (state.palette === 'pastel') root.removeAttribute('data-p'); else root.setAttribute('data-p', state.palette); }
+  document.documentElement.setAttribute('data-accent', state.accent);
   var dark = state.theme === 'dark' || (state.theme === 'auto' && darkQuery.matches);
   document.documentElement.classList.toggle('dark', dark);
 }
 
 function settingsPanel(){
-  var themes = [['light','Light'], ['dark','Dark'], ['auto','Automatic']];
-  return '<div data-modal data-action="settings-backdrop" class="fixed inset-0 z-30 flex items-center justify-center p-4" style="background:rgba(0,0,0,.5)">' +
-    '<div role="dialog" aria-modal="true" aria-label="Settings" style="max-height:90vh;overflow-y:auto" class="w-full max-w-sm rounded-2xl bg-white ring-1 ring-slate-200 shadow-xl p-5 space-y-4">' +
-      '<div><h2 class="text-lg font-semibold text-slate-900">Settings</h2><p class="text-sm text-slate-500">Tipid Goals</p></div>' +
-      '<div><label for="userName" class="block text-sm text-slate-600 mb-1">Your name</label>' +
-        '<input id="userName" data-name-input type="text" maxlength="30" placeholder="Savvy Student" value="' + esc(state.userName) + '" class="w-full min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-base focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none" /></div>' +
-      '<div><p class="text-sm text-slate-600">Weekly split</p>' +
-        [['self','Self-Care'], ['food','Food']].map(function(k){
-          return '<label class="block text-sm text-slate-700">' + k[1] + ': <b data-pct="' + k[0] + '">' + state.allocation[k[0]] + '%</b><input type="range" min="0" max="100" step="5" data-alloc="' + k[0] + '" value="' + state.allocation[k[0]] + '" class="w-full"></label>';
-        }).join('') +
-        '<p class="text-sm text-slate-700">Emergency: <b data-pct="emergency">' + state.allocation.emergency + '%</b> (the rest)</p></div>' +
-      '<div><p class="text-sm text-slate-600 mb-1">Palette</p><div class="flex flex-wrap gap-2">' +
-        [['blush','Blush','#F6E6EA','#e0939f'],['ember','Ember','#222831','#FD7014'],['violet','Violet','#000000','#8E05C2'],['dusk','Dusk','#352F44','#DBD8E3'],['pastel','Pastel','#effaf5','#a8e6cf']].map(function(c){
-          var on = state.palette === c[0];
-          return '<button type="button" data-action="palette" data-value="' + c[0] + '" aria-pressed="' + on + '" class="flex items-center gap-2 rounded-xl px-3 text-sm text-slate-700 ' + (on ? 'ring-2 ring-emerald-500 font-bold' : 'ring-1 ring-slate-300') + '"><span style="width:20px;height:20px;border-radius:50%;border:1px solid #8886;background:linear-gradient(135deg,' + c[2] + ',' + c[3] + ')"></span>' + c[1] + '</button>';
-        }).join('') +
-      '</div></div>' +
-      (state.palette !== 'pastel' ? '' :
-      '<div><p class="text-sm text-slate-600 mb-1">Color</p><div class="flex justify-between">' +
-        [['Mint',155],['Pink',340],['Blue',210],['Lavender',265],['Peach',25]].map(function(c){
-          var on = state.hue === c[1];
-          return '<button type="button" data-action="color" data-value="' + c[1] + '" aria-label="' + c[0] + '" title="' + c[0] + '" aria-pressed="' + on + '" class="w-11 h-11 rounded-full" style="background:linear-gradient(135deg,hsl(' + c[1] + ',65%,76%),hsl(' + (c[1] + 50) + ',75%,82%));border:3px solid ' + (on ? 'hsl(' + c[1] + ',60%,35%)' : 'transparent') + '"></button>';
-        }).join('') +
-      '</div><label class="block text-sm text-slate-700 mt-2">Custom<input type="range" min="1" max="360" data-hue value="' + state.hue + '" class="w-full"></label></div>') +
-      '<div><p class="text-sm text-slate-600 mb-1">Theme</p><div class="flex gap-2">' +
-        themes.map(function(t){
-          var on = state.theme === t[0];
-          return '<button type="button" data-action="theme" data-value="' + t[0] + '" aria-pressed="' + on + '" class="flex-1 min-h-[44px] rounded-xl text-sm font-semibold focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none ' + (on ? 'bg-emerald-600 text-white' : 'ring-1 ring-slate-300 text-slate-700') + '">' + t[1] + '</button>';
-        }).join('') +
-      '</div></div>' +
-      '<div class="flex gap-2">' + [['export','Export backup'], ['import','Import backup']].map(function(a){
-        return '<button type="button" data-action="' + a[0] + '" class="flex-1 rounded-xl ring-1 ring-slate-300 text-slate-700 text-sm font-semibold">' + a[1] + '</button>';
-      }).join('') + '<input type="file" accept="application/json" data-import hidden></div>' +
-      (window.matchMedia('(display-mode: standalone)').matches ? '' : '<button type="button" data-action="install" class="w-full rounded-xl ring-1 ring-slate-300 text-slate-700 text-sm font-semibold">Install app</button>') +
-      '<button type="button" data-action="reset" class="w-full min-h-[44px] rounded-xl ring-1 ring-red-200 text-red-600 text-sm font-semibold">Reset data</button>' +
-      '<button type="button" data-action="settings-close" class="w-full min-h-[44px] rounded-xl bg-emerald-600 text-white font-semibold">Done</button>' +
+  var themes = [['light','Light'], ['dark','Dark'], ['auto','Auto']];
+  var accents = [
+    ['rust','Rust','#e8875c'],
+    ['moss','Moss','#a9c977'],
+    ['ink','Ink','#9fb0c4'],
+    ['plum','Plum','#c78ef2']
+  ];
+  return '<div data-modal data-action="settings-backdrop" class="modal-backdrop">' +
+    '<div role="dialog" aria-modal="true" aria-label="Settings" class="modal">' +
+      '<div class="modal-header"><div><h2 class="modal-title">Settings</h2><p class="modal-sub">Tipid Goals</p></div></div>' +
+      '<div class="modal-body">' +
+
+        '<div style="margin-bottom:20px">' +
+          '<label for="userName" class="field-label">Your name</label>' +
+          '<input id="userName" data-name-input type="text" maxlength="30" placeholder="Optional" value="' + esc(state.userName) + '" class="field" />' +
+        '</div>' +
+
+        '<div style="margin-bottom:20px">' +
+          '<p class="field-label">Weekly split</p>' +
+          '<div style="padding-top:4px">' +
+            [['self','Self-care'], ['food','Food']].map(function(k){
+              return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ink);margin-bottom:4px"><label for="alloc-' + k[0] + '">' + k[1] + '</label><span class="mono" data-pct="' + k[0] + '">' + state.allocation[k[0]] + '%</span></div><input type="range" id="alloc-' + k[0] + '" min="0" max="100" step="5" data-alloc="' + k[0] + '" value="' + state.allocation[k[0]] + '" style="width:100%;accent-color:var(--ink)"></div>';
+            }).join('') +
+            '<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ink-muted)"><span>Emergency</span><span class="mono" data-pct="emergency">' + state.allocation.emergency + '%</span></div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div style="margin-bottom:20px">' +
+          '<p class="field-label">Accent</p>' +
+          '<div class="swatches">' +
+            accents.map(function(c){
+              var on = state.accent === c[0];
+              return '<button type="button" data-action="accent" data-value="' + c[0] + '" aria-pressed="' + on + '" aria-label="' + c[1] + '" title="' + c[1] + '" class="swatch" style="background:' + c[2] + '"></button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+
+        '<div style="margin-bottom:20px">' +
+          '<p class="field-label">Theme</p>' +
+          '<div class="segmented">' +
+            themes.map(function(t){
+              var on = state.theme === t[0];
+              return '<button type="button" class="seg" data-action="theme" data-value="' + t[0] + '" aria-pressed="' + on + '">' + t[1] + '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+
+        '<div style="margin-bottom:16px">' +
+          '<p class="field-label">Data</p>' +
+          '<div style="display:flex;gap:8px">' +
+            '<button type="button" data-action="export" class="btn btn-outline" style="flex:1">Export</button>' +
+            '<button type="button" data-action="import" class="btn btn-outline" style="flex:1">Import</button>' +
+          '</div>' +
+          '<input type="file" accept="application/json" data-import hidden>' +
+        '</div>' +
+
+        (window.matchMedia('(display-mode: standalone)').matches ? '' :
+          '<button type="button" data-action="install" class="btn btn-outline btn-block" style="margin-bottom:8px">Install app</button>') +
+
+        '<button type="button" data-action="reset" class="btn btn-danger btn-block">Reset data</button>' +
+
+      '</div>' +
+      '<div class="modal-footer"><button type="button" data-action="settings-close" class="btn btn-primary btn-block">Done</button></div>' +
     '</div></div>';
 }
 
 function welcomePage(){
-  return '<div data-scroll="welcome" class="max-w-[390px] mx-auto flex flex-col justify-center text-center gap-4 p-6" style="min-height:calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))">' +
-    '<div class="mx-auto w-20 h-20 rounded-3xl bg-emerald-600 text-white text-4xl font-bold flex items-center justify-center" aria-hidden="true">\u20B1</div>' +
-    '<h1 class="text-2xl font-semibold text-slate-900">Welcome to Tipid Goals</h1>' +
-    '<p class="text-slate-600">Save a little each week, skip a craving, and reach your goals.</p>' +
-    '<label for="welcomeName" class="text-sm text-slate-600 text-left">Your name (optional)</label>' +
-    '<input id="welcomeName" data-draft-key="welcomeName" type="text" maxlength="30" class="w-full rounded-xl border border-slate-300 bg-white px-3 text-base" />' +
-    '<button type="button" data-action="start" class="w-full min-h-[44px] rounded-xl bg-emerald-600 text-white font-semibold">Get started</button>' +
-    '<p class="text-xs text-slate-500">No account needed. Your data stays on this device.</p>' +
+  return '<div class="welcome">' +
+    '<div class="welcome-mark">\u20B1</div>' +
+    '<h1>Save for what you actually want.</h1>' +
+    '<p>Small weekly deposits. Skip a craving. Watch it add up. No account, no cloud. Just you and your phone.</p>' +
+    '<label for="welcomeName" class="field-label">Your name (optional)</label>' +
+    '<input id="welcomeName" data-draft-key="welcomeName" type="text" maxlength="30" class="field" />' +
+    '<button type="button" data-action="start" class="btn btn-primary btn-block">Start saving</button>' +
+    '<p class="welcome-note">Your data stays on this device.</p>' +
   '</div>';
-}
-
-var animate = null; // set on a tap, played once after the next render
-function playAnimation(app){
-  if (!animate || !app.querySelector) return;
-  var settings = animate === 'settings';
-  var body = app.querySelector('[data-mobile-body]');
-  var page = settings ? app.querySelector('[data-modal] > div') : body && body.firstElementChild;
-  var button = app.querySelector(settings ? '[data-action="settings-open"]' : 'nav [data-screen="' + animate + '"]');
-  if (page) page.classList.add(settings ? 'anim-settings' : 'anim-home');
-  if (button) button.classList.add(settings ? 'anim-gear' : 'anim-icon');
-  animate = null;
 }
 
 function render(){
@@ -1230,20 +1958,22 @@ function render(){
   var html = '';
 
   applyTheme();
-  if (storageDown) html += '<div role="alert" class="p-3 bg-amber-100 text-amber-700 text-sm">Storage is unavailable, so data will be lost on reload. Export a backup in Settings. <button type="button" data-action="banner-close">Dismiss</button></div>';
 
-  html += !state.onboarded ? welcomePage() : '<div data-shell class="max-w-[390px] mx-auto flex flex-col bg-white shadow-xl ring-1 ring-slate-200 overflow-hidden" style="height:calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))">' +
-      '<div class="flex-1 overflow-y-auto overflow-x-hidden frame-scroll" data-mobile-body data-scroll="mobile-' + state.activeScreen + '">' + SCREENS.find(function(s){ return s.key === state.activeScreen; }).render('mobile') + '</div>' +
+  if (storageDown) html += '<div role="alert" style="padding:10px 16px;background:var(--warn-soft);color:var(--warn);font-size:12px;display:flex;gap:12px;align-items:center">Storage unavailable. Data will be lost on reload. <button type="button" data-action="banner-close" class="link" style="margin-left:auto;color:var(--warn)">Dismiss</button></div>';
+
+  html += !state.onboarded ? welcomePage() :
+    '<div class="shell">' +
+      '<div class="screen" data-scroll="screen-' + state.activeScreen + '">' +
+        SCREENS.find(function(s){ return s.key === state.activeScreen; }).render('mobile') +
+      '</div>' +
       bottomNav(state.activeScreen) +
-  '</div>';
+    '</div>';
 
   if (settingsOpen) html += settingsPanel();
-  if (weeksOpen) html += weeksPanel();
+  if (calendarOpen) html += calendarPanel();
   if (pending) html += confirmPanel();
 
-  html += '<div data-toast-region role="status" aria-live="polite" class="fixed bottom-20 left-0 right-0 flex justify-center px-4 pointer-events-none z-30">' +
-    toastHtml() +
-  '</div>';
+  html += '<div data-toast-region role="status" aria-live="polite" class="toast-region">' + toastHtml() + '</div>';
 
   var activeSel = selectorFor(document.activeElement);
   var scrolls = {};
@@ -1255,7 +1985,6 @@ function render(){
   });
   reapplyDraftsAndFocus(activeSel);
   manageModals(app);
-  playAnimation(app);
 }
 
 var lastTrigger = null, returnStack = [];
@@ -1281,7 +2010,7 @@ function reapplyDraftsAndFocus(activeSel){
     if (state.ui.drafts[key] !== undefined) inp.value = state.ui.drafts[key];
   });
   document.querySelectorAll('[data-err]').forEach(function(p){
-    var inp = p.closest('[data-scroll]').querySelector('[data-draft-key="' + p.getAttribute('data-err') + '"]');
+    var inp = p.closest('[data-scroll], .modal') && p.closest('[data-scroll], .modal').querySelector('[data-draft-key="' + p.getAttribute('data-err') + '"]');
     if (!inp) return;
     p.id = inp.id + '-err';
     inp.setAttribute('aria-invalid', 'true');
@@ -1301,7 +2030,7 @@ function manageModals(app){
   }
 }
 
-/* ============================= 11. EVENT DELEGATION ============================= */
+/* ============================= 11. EVENTS ============================= */
 
 function val(key){
   var n = document.querySelector('[data-draft-key="' + key + '"]');
@@ -1313,7 +2042,7 @@ document.addEventListener('click', function(e){
   if (!el) return;
   var action = el.getAttribute('data-action');
   noteKey = { 'log-weekly':'weeklyNote', 'log-foodspend':'foodNote', 'log-emergency':'emergencyNote', 'custom-swap':'swapNote' }[action] || null;
-  if (action !== 'settings-backdrop' && action !== 'weeks-backdrop') lastTrigger = selectorFor(el);
+  if (action !== 'settings-backdrop' && action !== 'calendar-backdrop') lastTrigger = selectorFor(el);
   var id = el.getAttribute('data-id');
 
   switch(action){
@@ -1323,7 +2052,7 @@ document.addEventListener('click', function(e){
     case 'banner-close': storageDown = false; render(); break;
     case 'install':
       if (installPrompt){ installPrompt.prompt(); installPrompt = null; }
-      else showToast(/iPhone|iPad/.test(navigator.userAgent) ? 'In Safari, tap Share, then Add to Home Screen.' : 'Open the browser menu, then tap Install app or Add to Home screen.', 6000);
+      else showToast(/iPhone|iPad/.test(navigator.userAgent) ? 'In Safari, tap Share, then Add to Home Screen.' : 'Open the browser menu, then Install app.', 6000);
       break;
     case 'start':
       commit(function(){ state.userName = val('welcomeName').trim().slice(0, 30); state.onboarded = true; delete state.ui.drafts.welcomeName; });
@@ -1332,19 +2061,22 @@ document.addEventListener('click', function(e){
     case 'tx-delete': removeEntry(el.getAttribute('data-id'), 'Delete'); break;
     case 'confirm-no': pending = null; render(); break;
     case 'confirm-yes': var yes = pending.onYes; pending = null; yes(); break;
-    case 'settings-open': animate = 'settings'; settingsOpen = true; render(); break;
-    case 'weeks-open': weeksOpen = true; render(); break;
-    case 'weeks-close': weeksOpen = false; render(); break;
-    case 'weeks-backdrop': if (e.target === el){ weeksOpen = false; render(); } break;
+    case 'settings-open': settingsOpen = true; render(); break;
+    case 'cal-prev': calMonth--; render(); break;
+    case 'cal-next': calMonth = Math.min(0, calMonth + 1); render(); break;
+    case 'cal-today': calMonth = 0; render(); break;
+    case 'calendar-open': calMonth = 0; calendarOpen = true; render(); break;
+    case 'calendar-close': calendarOpen = false; render(); break;
+    case 'calendar-backdrop': if (e.target === el){ calendarOpen = false; render(); } break;
     case 'settings-close': settingsOpen = false; render(); break;
     case 'settings-backdrop': if (e.target === el){ settingsOpen = false; render(); } break;
     case 'photo-remove': state.ui.drafts.goalImage = ''; render(); break;
-    case 'palette': commit(function(){ state.palette = el.getAttribute('data-value'); }); break;
-    case 'color': commit(function(){ state.hue = Number(el.getAttribute('data-value')); }); break;
+    case 'accent': commit(function(){ state.accent = el.getAttribute('data-value'); }); break;
     case 'theme': commit(function(){ state.theme = el.getAttribute('data-value'); }); break;
-    case 'nav': animate = el.getAttribute('data-screen'); setActiveScreen(el.getAttribute('data-screen')); break;
+    case 'nav': setActiveScreen(el.getAttribute('data-screen')); break;
     case 'log-weekly': logWeeklySavings(val('weeklyInput')); break;
     case 'pill-weekly':
+      delete fieldErrors.weeklyInput;
       state.ui.drafts['weeklyInput'] = el.getAttribute('data-value');
       render();
       break;
@@ -1352,33 +2084,30 @@ document.addEventListener('click', function(e){
     case 'add-open': openGoalForm('add'); break;
     case 'edit-open': openGoalForm(id); break;
     case 'cancel-form': closeGoalForm(); break;
-    case 'save-add':
-      addGoal(val('goalName'), val('goalPrice'));
-      break;
-    case 'save-edit':
-      editGoal(id, val('goalName'), val('goalPrice'));
-      break;
+    case 'save-add': addGoal(val('goalName'), val('goalPrice')); break;
+    case 'save-edit': editGoal(id, val('goalName'), val('goalPrice')); break;
     case 'reorder-up': reorderGoal(id, -1); break;
     case 'reorder-down': reorderGoal(id, 1); break;
     case 'set-active': setActiveGoal(id); break;
     case 'delete-goal': deleteGoal(id); break;
-    case 'quick-swap':
-      var presetSwap = state.cravings.find(function(c){ return c.id === id; });
-      if (presetSwap) cravingSwap(presetSwap.amount, presetSwap.label);
-      break;
     case 'custom-swap': cravingSwap(val('swapInput')); break;
     case 'log-foodspend': logFoodSpend(val('foodSpendInput')); break;
     case 'log-emergency': logEmergencySpend(val('emergencySpendInput')); break;
     case 'craving-add-open': openCravingForm('add'); break;
     case 'craving-edit-open': openCravingForm(id); break;
     case 'craving-cancel-form': closeCravingForm(); break;
-    case 'craving-save-add':
-      addCraving(val('cravingLabel'), val('cravingAmount'));
-      break;
-    case 'craving-save-edit':
-      editCraving(id, val('cravingLabel'), val('cravingAmount'));
-      break;
+    case 'craving-save-add': addCraving(val('cravingLabel'), val('cravingAmount')); break;
+    case 'craving-save-edit': editCraving(id, val('cravingLabel'), val('cravingAmount')); break;
+    case 'spend-toggle': showSpend = !showSpend; render(); break;
+    case 'craving-buy': buyCraving(id); break;
     case 'craving-delete': deleteCraving(id); break;
+    case 'goals-tab': goalsTab = el.getAttribute('data-value'); render(); break;
+    case 'fund-toggle': setFundForm(fundFormOpen ? false : 'add'); render(); break;
+    case 'fund-edit': openFundEdit(id); break;
+    case 'fund-save': saveFund(); break;
+    case 'fund-add': moveFund(id, 1); break;
+    case 'fund-use': moveFund(id, -1); break;
+    case 'fund-delete': deleteFund(id); break;
     default: break;
   }
 });
@@ -1386,12 +2115,13 @@ document.addEventListener('click', function(e){
 document.addEventListener('keydown', function(e){
   if (e.key === 'Escape'){
     if (pending){ pending = null; render(); }
-    else if (settingsOpen || weeksOpen){ settingsOpen = weeksOpen = false; render(); }
+    else if (settingsOpen || calendarOpen){ settingsOpen = calendarOpen = false; render(); }
     return;
   }
   var modals = document.querySelectorAll('[data-modal]');
   if (e.key === 'Tab' && modals.length){
-    var f = modals[modals.length - 1].querySelectorAll('button, input:not([hidden])');
+    var f = modals[modals.length - 1].querySelectorAll('button, input:not([hidden]), select');
+    if (!f.length) return;
     var edge = e.shiftKey ? f[0] : f[f.length - 1];
     if (document.activeElement === edge){ e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
     return;
@@ -1401,10 +2131,13 @@ document.addEventListener('keydown', function(e){
   var k = e.target.getAttribute('data-draft-key');
   var act = { welcomeName:'start', weeklyNote:'log-weekly', foodNote:'log-foodspend', emergencyNote:'log-emergency', swapNote:'custom-swap', weeklyInput:'log-weekly', swapInput:'custom-swap', foodSpendInput:'log-foodspend', emergencySpendInput:'log-emergency',
     goalName:'save-', goalPrice:'save-', goalDate:'save-', cravingLabel:'craving-save-', cravingAmount:'craving-save-' }[k];
+  if (/^fund(Name|Target|Due)$/.test(k)) act = 'fund-save';
+  if (/^fund_/.test(k)) act = 'fund-add"][data-id="' + k.slice(5);
   if (!act) return;
   if (act === 'save-') act = goalFormOpen === 'add' ? 'save-add' : 'save-edit';
   if (act === 'craving-save-') act = cravingFormOpen === 'add' ? 'craving-save-add' : 'craving-save-edit';
-  var btn = e.target.closest('[data-scroll]').querySelector('[data-action="' + act + '"]');
+  var scope = e.target.closest('[data-scroll], .modal');
+  var btn = scope && scope.querySelector('[data-action="' + act + '"]');
   if (btn) btn.click();
 });
 darkQuery.addEventListener('change', applyTheme);
@@ -1418,19 +2151,17 @@ document.addEventListener('change', function(e){
 });
 
 document.addEventListener('input', function(e){
-  if (e.target.matches('[data-hue]')){
-    state.hue = Number(e.target.value);
-    applyTheme();
-    saveState();
-    return;
-  }
   if (e.target.matches('[data-alloc]')){
     var al = state.allocation, k = e.target.getAttribute('data-alloc'), other = k === 'self' ? 'food' : 'self';
     al[k] = Number(e.target.value);
     al[other] = Math.min(al[other], 100 - al[k]);
     al.emergency = 100 - al.self - al.food;
-    ['self','food','emergency'].forEach(function(n){ document.querySelector('[data-pct="' + n + '"]').textContent = al[n] + '%'; });
-    document.querySelector('[data-alloc="' + other + '"]').value = al[other];
+    ['self','food','emergency'].forEach(function(n){
+      var node = document.querySelector('[data-pct="' + n + '"]');
+      if (node) node.textContent = al[n] + '%';
+    });
+    var otherEl = document.querySelector('[data-alloc="' + other + '"]');
+    if (otherEl) otherEl.value = al[other];
     saveState();
     return;
   }
@@ -1453,16 +2184,17 @@ document.addEventListener('input', function(e){
   }
   if (key === 'weeklyInput'){
     var n = parsePositiveInt(el.value, 100000) || 0;
-    var out = el.parentNode.querySelector('[data-split]');
+    var scope = el.closest('section') || el.parentNode;
+    var out = scope.querySelector('[data-split]');
     if (out) out.textContent = splitText(n);
   }
 });
 
-/* ============================= 12. INIT (synchronous, no gate) ============================= */
+/* ============================= 12. INIT ============================= */
 
 var installPrompt = null;
-if (window.addEventListener) window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); installPrompt = e; });
-if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); installPrompt = e; });
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
   navigator.serviceWorker.register('sw.js').catch(function(){});
 }
 
